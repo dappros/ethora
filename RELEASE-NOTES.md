@@ -16,6 +16,106 @@
 
 ---
 
+## Week 48 (Nov 23 – 29, 2026) — Store assistants answer from a product catalogue, filled from a WooCommerce store; Ethora Core goes live on Azure Marketplace and marketplace licences belong to their instance; user reports of a chat reach the moderation queue; one push token per install (React Native 26.11.6); calls share one ring window on server, web and mobile; the chat server loads rooms on demand
+
+**Contributors:** Borys Bordunov, Taras Filatov, Yurii T., Dmytro Berberov, Roman Leshchuh
+**Total commits:** 23 across public SDK/app repos + 39 platform/server (excluding submodule bumps, install-mirror syncs and ports to the previous release line) | **Active repos:** 14
+
+### Theme
+
+The week's first line is **assistants for online stores**. An agent can now hold a **product catalogue** as records of its own and look products up with a **`search_products` tool**, so the prices, availability and product links in its answers come from the store's data and not from the text of crawled pages. The catalogue can be posted through the API or **filled from a WooCommerce store** over the store's REST API and refreshed on a schedule, with products the store took down marked as removed.
+
+The second line is **cloud marketplaces**. **Ethora Core went live on Azure Marketplace on 27 November**, next to the AWS Marketplace listing. A server started from a marketplace image of Ethora Enterprise activates its own licence, the licence belongs to that EC2 instance or Azure VM, and the admin console's License page says "Licensed through AWS Marketplace" or "Licensed through Azure Marketplace" with the billing note and the last instance check.
+
+The third line is **agents that sound like the App they work for**. An agent answers **in the language of the visitor's latest message**, speaks for the App by its name, and never addresses a visitor by an id; the widget shows the default greeting in the reader's language (English, French, Spanish, German, Portuguese, Ukrainian).
+
+Also this week: a **user's report of a chat** opens an item in the moderation queue with the reporter, the category and, for a private chat, a Suspend reported user action; **one push token per install** on the server and in the React Native SDK (26.11.5 and 26.11.6 on npm), with blocking users and an opt-in Report; **calls** use one ring window that the server, the clients, the pushes and the call tokens share, and show Missed call, No answer and Declined from the server's outcome; the **chat server loads rooms on demand** and unloads idle ones; the **`chat-ethora-skill` works in Codex** and gains native Android and iOS tracks; and the mobile widget stays inside the visible screen (v26.11.27, WordPress plugin 1.8.3).
+
+### Web App & Admin (`app-reactjs`)
+> [ethora-app-reactjs](https://github.com/dappros/ethora-app-reactjs) | 7 commits / branch 2610
+
+- **New:** **License page for marketplace installs.** For a key issued through AWS Marketplace or Azure Marketplace the page reads "Licensed through AWS Marketplace (instance, account, region)" or "Licensed through Azure Marketplace (VM, subscription)", with the billing note (billed by the cloud with the instance, managed in the marketplace's subscriptions page), the instance or VM row with its last check, and the expiry marked as renewed automatically; the Server settings status line says the same ([`1f7871f`](https://github.com/dappros/ethora-app-reactjs/commit/1f7871f), [`8b516ef`](https://github.com/dappros/ethora-app-reactjs/commit/8b516ef))
+- **New:** **User reports in the moderation queue.** A report of a chat appears as a queue item with the reporter, the reported user and the category; a moderator resolves or dismisses it, and for a private chat the item carries a private chat label and a Suspend reported user action ([`b4f304b`](https://github.com/dappros/ethora-app-reactjs/commit/b4f304b), [`b5d72cb`](https://github.com/dappros/ethora-app-reactjs/commit/b5d72cb))
+- **Improved:** Server settings offers **Roll back** whenever an earlier build is known and not running, also after a cancelled rollback and with the job panel closed ([`427bf83`](https://github.com/dappros/ethora-app-reactjs/commit/427bf83))
+- **Improved:** The push service worker is served from the installed chat SDK in development and production builds, and a click on a notification opens the chat ([`558f56f`](https://github.com/dappros/ethora-app-reactjs/commit/558f56f))
+- **Testing:** The violence category has a translated label in the moderation queue, covered by a unit test ([`e4629cb`](https://github.com/dappros/ethora-app-reactjs/commit/e4629cb))
+
+### Web Chat SDK (`sdk-reactjs`)
+> [ethora-chat-component](https://github.com/dappros/ethora-chat-component) | 1 commit on main / 26.10.11 on npm
+
+- **Improved:** **Calls follow the server's ring window.** Ringing ends at the server's deadline and Answer closes five seconds before it; Answer on a call notification works, also when the page was closed; the caller keeps offering while the callee can still answer; and the call shows Missed call, No answer or Declined from the server's outcome, with late events of an earlier call ignored during a redial ([`0ed2b32`](https://github.com/dappros/ethora-chat-component/commit/0ed2b32))
+
+### React Native SDK (`sdk-reactnative`)
+> [ethora-chat-component-rn](https://github.com/dappros/ethora-chat-component-rn) | 5 commits / 26.11.4 → 26.11.6
+
+- **New:** **Blocking users.** `config.features.userBlock: true` adds Block user to a private chat's menu, its profile and a member's profile, and a Blocked Users screen in Settings. A block removes the private chats with that person from the list, hides their messages in group chats and sends the moderators a report. **Report** is now switched on by the host with `config.features.report: true` ([`65bcc49`](https://github.com/dappros/ethora-chat-component-rn/commit/65bcc49))
+- **New:** **One push token per install.** Every registration carries `deviceId`, a random id of the install kept in the keychain or keystore, so the server keeps one current token per install; a token the OS replaced while the app was closed is removed at the next registration; and `getPushDiagnostics()` reports what is held and registered for a debug screen or a bug report ([`2683500`](https://github.com/dappros/ethora-chat-component-rn/commit/2683500))
+- **Improved:** **Calls.** The incoming Answer window follows the server's deadline, also for a push that waited in a queue; missed and declined outcomes are shown; and every outgoing call gets its own CallKit call ([`5b7e4ae`](https://github.com/dappros/ethora-chat-component-rn/commit/5b7e4ae))
+- **Fixed:** The header subtitle is shown in full on Android, and a room opens with its messages ([`65bcc49`](https://github.com/dappros/ethora-chat-component-rn/commit/65bcc49))
+- **Testing:** Text sends are covered with and without translation ([`db02aa1`](https://github.com/dappros/ethora-chat-component-rn/commit/db02aa1))
+- **Milestone:** **`@ethora/chat-component-rn` 26.11.5 (23 Nov) and 26.11.6 (25 Nov) published** ([`9835806`](https://github.com/dappros/ethora-chat-component-rn/commit/9835806))
+
+### React Native App (`app-react-native`)
+> [ethora-app-react-native](https://github.com/dappros/ethora-app-react-native) | 2 commits / branch new-project
+
+- **New:** **Sign in with Apple**, the terms of use shown before sign-in, and report and block in the app ([`26429d4`](https://github.com/dappros/ethora-app-react-native/commit/26429d4))
+- **Improved:** Group audio and video calls are offered in members-only rooms when calls are on for the App ([`28e024d`](https://github.com/dappros/ethora-app-react-native/commit/28e024d))
+
+### AI Chat Widget & WordPress Plugin (`ai-chat-widget`, `wp-plugin`)
+> [ethora-ai-chat-widget](https://github.com/dappros/ethora-ai-chat-widget) | 5 commits / 26.11.11 → 26.11.27 · [ethora-wp-plugin](https://github.com/dappros/ethora-wp-plugin) | 1 commit / 1.8.2 → 1.8.3
+
+- **Improved:** **The default greeting in the reader's language.** A visitor sees the opening line in English, French, Spanish, German, Portuguese or Ukrainian, also when the agent still has the platform's standard greeting; a greeting the owner wrote, or one set with `data-greeting-message`, is shown as written ([`3adda91`](https://github.com/dappros/ethora-ai-chat-widget/commit/3adda91))
+- **Improved:** **Phones.** The chat header and the composer stay inside the visible screen when the browser bar or the keyboard changes size; avatars are smaller, messages wider, and quick replies have a 44 px touch target ([`02cd1dc`](https://github.com/dappros/ethora-ai-chat-widget/commit/02cd1dc), [`a05be1b`](https://github.com/dappros/ethora-ai-chat-widget/commit/a05be1b))
+- **Milestone:** **Widget v26.11.26 and v26.11.27 released (26 Nov)**, bundled in **WordPress plugin 1.8.3** ([`d969a25`](https://github.com/dappros/ethora-ai-chat-widget/commit/d969a25), [`9e6d4b6`](https://github.com/dappros/ethora-ai-chat-widget/commit/9e6d4b6), [`1e4f344`](https://github.com/dappros/ethora-wp-plugin/commit/1e4f344))
+
+### Coding Agent Skill (`chat-ethora-skill`)
+> [chat-ethora-skill](https://github.com/dappros/chat-ethora-skill) | 1 commit / 1.1.0
+
+- **New:** **Codex support and native mobile tracks.** One repository installs as a plugin in both Claude Code and Codex. The skill adds Ethora chat to a native **Android** app (Kotlin: `ethora-sdk-android` through JitPack, a Compose screen and a fragment host) and a native **iOS** app (Swift: `ethora-sdk-swift` through Swift Package Manager, a SwiftUI view and a UIKit host, with a script that adds the package to an Xcode project from the terminal); project detection recognises native Android and iOS projects ([`1e6baa3`](https://github.com/dappros/chat-ethora-skill/commit/1e6baa3))
+
+### Monitoring (`uptime`)
+> [ethora-uptime](https://github.com/dappros/ethora-uptime) | 1 commit / branch 2610
+
+- **New:** **The AI journey checks knowledge end to end.** After creating an agent the journey saves it and reads it back, uploads a small document and waits until it is indexed, and, when a URL is configured, crawls one page and waits for it in the index ([`bbabeea`](https://github.com/dappros/ethora-uptime/commit/bbabeea))
+
+### Installer & Self-Hosting (`ethora-install`)
+> [ethora-install](https://github.com/dappros/ethora-install) | synced from the server deploy system
+
+- **Milestone:** **Ethora Core is live on [Azure Marketplace](https://marketplace.microsoft.com/en-us/product/ethora.ethora-core) (27 Nov)**: a virtual machine offer with the first-boot setup page, deployed from the buyer's Azure subscription, next to the AWS Marketplace listing
+- **New:** **Marketplace editions of Ethora Enterprise.** `configure.sh --aws-marketplace` and `configure.sh --azure-marketplace` activate a server started from a marketplace image with the cloud's own proof of the instance (no key to paste), with image builds for both clouds and a Modules parameter in the CloudFormation template; `docs/LICENSING.md` describes the flow ([`ef06659`](https://github.com/dappros/ethora-install/commit/ef06659), [`ce2043f`](https://github.com/dappros/ethora-install/commit/ce2043f), [`5520638`](https://github.com/dappros/ethora-install/commit/5520638), [`6cd644e`](https://github.com/dappros/ethora-install/commit/6cd644e))
+- **New:** **Memory settings for host installs**, both off unless set: `databases.mongo.cache_gb` caps the MongoDB cache and `databases.mysql.performance_schema: false` switches MySQL's instrumentation off; either takes effect at the next update ([`b01f3d7`](https://github.com/dappros/ethora-install/commit/b01f3d7), [`d820a58`](https://github.com/dappros/ethora-install/commit/d820a58))
+- **Improved:** The compose bundle and the Dokploy blueprint pass the Sign in with Apple settings through, the uptime journey gets the time its knowledge steps need, and the default chat model of an install is a current one ([`9a31d40`](https://github.com/dappros/ethora-install/commit/9a31d40))
+- **Improved:** Logs of the Node services are labelled with the service name, so log-based alerts match them ([`a9b514f`](https://github.com/dappros/ethora-install/commit/a9b514f))
+- **Docs:** Operator release notes for the product catalogue and the WooCommerce feeds: new collections, optional settings and the outbound access the feeds need ([`b99bd85`](https://github.com/dappros/ethora-install/commit/b99bd85), [`7621a79`](https://github.com/dappros/ethora-install/commit/7621a79))
+
+### Platform API & AI Service (`platform`)
+> Platform API, AI service, push service and licensing | 20 commits on release line 2610
+
+- **API:** **Product catalogue for agents.** `GET / POST / DELETE /v2/agents/:id/products` and `GET /v2/agents/:id/products/status`. Rows are normalised (store-format prices, stripped HTML) and updated by source and external id; `mode=replace` marks products the source no longer lists as removed, and a failed import removes nothing. Up to 50,000 products per agent
+- **New:** **`search_products` tool.** An agent that has products looks them up by model code, words, category, price range and stock, and quotes prices and links from the results only
+- **API:** **WooCommerce store feeds.** `POST / GET /v2/agents/:id/product-feeds`, `PATCH / DELETE .../:feedId` and `POST .../:feedId/run`. The store address and a read-only REST API key are checked against the store before the feed is saved, and the key is stored encrypted and never returned. A run imports every published, catalogue-visible product, with category paths and a variable product's variations; feeds refresh every 24 hours by default, and each agent can have up to 5
+- **Improved:** **Agents speak for the App.** An agent answers in the language of the latest human message unless its persona names one, speaks for the App by its display name, and addresses people by name only when a real name is known. The widget session tells the widget when the agent's greeting is the standard one (`bot.greetingIsDefault`)
+- **Improved:** **Whoever manages an App manages the App's own agent.** A co-admin, or a dashboard user of an App created by automation, can read the agent's knowledge, save its settings and use Try it; publishing and deleting an agent stay with its owner
+- **Improved:** **Knowledge through a server token.** Crawl, reindex and page delete under `/v2/apps/:appId/sources/...` work with a server (B2B) token and for the creator of an App made by automation, as document uploads already did
+- **Improved:** **Room ids.** History read and delete and send-as-user (`/v2/apps/:appId/chats/:chatId/messages`) accept the chat id, the room name, the full room address or its suffix; an unknown id answers `404 CHAT_NOT_FOUND`
+- **Improved:** **Model list.** The chat models OpenAI retires on 14 January 2027 (`gpt-4o`, `gpt-4o-mini`, `gpt-4.1`, `gpt-4.1-mini`) are left out of `GET /v2/agents/models` and answered with `422 LLM_MODEL_RETIRED` on agent create and update; a migration script returns agents pinned to one of them to the platform default
+- **New:** **User reports of a chat.** `POST /v1/chats/reports/:chatName` opens a moderation item with the reporter, the category and the text, and for a private chat the other participant as the reported user; the email to moderators names the App, the room and the people and links to the queue, and repeated reports of the same chat by the same user are gathered into one email per 10 minutes
+- **Improved:** **One push token per install.** A registration with `deviceId` replaces the install's earlier token, whoever was signed in, and two registrations arriving together keep both installs
+- **Improved:** **Push credentials are checked at upload.** A Firebase service account or an APNs `.p8` key is validated when it is uploaded, and the dashboard shows the reason when a file is refused
+- **Improved:** **Calls.** A call nobody answered is missed when the ring window ends (60 seconds by default, `CALLS_RING_TIMEOUT_MS`); the window is the one number that clients, pushes and call tokens share. A server without calls answers `501 CALLS_NOT_ENABLED`
+- **New:** **Marketplace licences.** A licence issued through AWS Marketplace or Azure Marketplace is tied to its EC2 instance or Azure VM and confirmed through the cloud's instance metadata at start and every 6 hours; `GET /v2/license` and the Server settings status report the channel (`aws-marketplace`, `azure-marketplace`) and the last check
+
+### Chat Server & Infrastructure (`chat-server`)
+> Chat server, deploy system and monitoring | 19 commits
+
+- **Improved:** **Rooms load on demand.** The chat server starts a room from the database on its first message and unloads it after 30 idle minutes, so a server with many thousands of rooms starts in seconds and keeps in memory only the rooms in use
+- **Improved:** **History pages hold messages.** Delivery receipts and read markers are delivered as before and kept out of the message archive, so a room opens on its latest messages; reactions stay in the archive
+- **New:** Memory settings for the databases of a host install, Sign in with Apple settings in the compose bundle, and activation of marketplace images of Ethora Enterprise on AWS and Azure (see Installer & Self-Hosting)
+- **New:** **Monitoring.** An alert when a server's push sends stop being accepted, and log-based alerts that match the Node services by name
+- **Docs:** The Trust & Safety guide gains a section on user reports of a chat
+
+---
+
 ## Week 47 (Nov 16 – 22, 2026) — A new first hour: a start screen with four goals, a website assistant in one step and an App Home that shows the next step; see the assistant on your own site before installing anything; owner email reports and a conversation-completed webhook; the admin console in French and Spanish; messages that no longer wait for their translation
 
 **Contributors:** Taras Filatov, Roman Leshchuh, Dmytro Berberov, Borys Bordunov, Yurii T.
