@@ -56,7 +56,7 @@ Also this week: an agent can be **transferred to another App and owner**; `messa
 ### Ethora Mobile App (`app-react-native`)
 > [ethora-app-react-native](https://github.com/dappros/ethora-app-react-native)
 
-- **Milestone:** **Ethora Mobile for iOS is live in the App Store (2 Dec)**
+- **Milestone:** **Ethora Mobile for iOS is live in the [App Store](https://apps.apple.com/app/ethora-mobile/id6818141924) (2 Dec)**
 
 ### AI Chat Widget (`ai-chat-widget`)
 > [ethora-ai-chat-widget](https://github.com/dappros/ethora-ai-chat-widget) | 2 commits / 26.11.27 → 26.12.2
