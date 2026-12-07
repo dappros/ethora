@@ -16,6 +16,106 @@
 
 ---
 
+## Week 49 (Nov 30 – Dec 6, 2026) — Version 26.12 ships; translation on demand: a message is translated when a reader opens it, into that reader's language (web 26.12.1 and 26.12.2); a Products tab connects a WooCommerce store to an agent and keeps prices and stock current between refreshes; agents move between Apps and owners; webhooks carry the message's metadata; the translation service runs on the install itself
+
+**Contributors:** Borys Bordunov, Yurii T., Dmytro Berberov, Roman Leshchuh, Taras Filatov
+**Total commits:** 18 across public SDK/app repos + 28 platform/server (excluding submodule bumps, install-mirror syncs and ports to the previous release line) | **Active repos:** 14
+
+### Theme
+
+**Version 26.12 shipped.** The `v26.12` release was tagged on 2 December and the npm packages moved to the new version line: `@ethora/chat-component` 26.12.2, `@ethora/chat-component-rn` 26.12.1, `@ethora/ai-chat-widget` 26.12.2, `@ethora/mcp-server` 26.12.0 and `@ethora/sdk-backend` 26.12.1. **Ethora Mobile for iOS** went live in the App Store the same day.
+
+The week's first line is **translation on demand**. Until now a chat server with translation on translated every room message into every configured language, read or not. In the new `on_demand` mode a message is delivered as written, and when a reader whose language differs opens it, the client asks the room for that one language; the result is stored with the message, so the next reader in that language gets it without a new translation. The web chat SDK asks only for messages a reader stops on, and both chat SDKs show a small **"Machine translation · may contain errors"** line under translated text. The translation service is now part of the platform and can run **on the install itself** as an optional container.
+
+The second line is **store assistants, from the admin console**. The product catalogue and WooCommerce feeds of last week get their screen: a **Products tab** under an agent's Knowledge connects a store by address and a read-only key, shows each store's status and product count, and lists the catalogue with search. Between full refreshes a feed now **asks the store only for what changed**, every 15 minutes by default, so prices and stock stay current within minutes.
+
+Also this week: an agent can be **transferred to another App and owner**; `message.created` and `message.unread` webhooks carry the **message's metadata**, so an integration recognises its own messages; **document uploads** to an agent's knowledge have one per-file limit that the API publishes, and an unreadable file no longer fails the others; the **MCP server** bounds its open HTTP sessions; a chat that stays mounted while the host site navigates **keeps its conversation** (web SDK and widget 26.12.2); and host installs rotate their service logs and check the chat server's config before an update touches it.
+
+### Web App & Admin (`app-reactjs`)
+> [ethora-app-reactjs](https://github.com/dappros/ethora-app-reactjs) | 3 commits / branch 2610
+
+- **New:** **Products tab in the agent settings.** Under Knowledge, an owner connects a **WooCommerce store** by its address and a read-only REST API key, with the store check's answer in plain words (refused key, http address, private address, not a WooCommerce site, unreachable) and a short guide to creating the key. Each store shows its status, last and next refresh, product count and last error, with Refresh now, the refresh interval, pause and resume, a change of address or key, and disconnect with or without its products. Catalogue sources filled through the API are listed with their last import, counts and rejected rows, and the product list has search, a source filter, removed products and paging. English, French and Spanish ([`8bbd1e5`](https://github.com/dappros/ethora-app-reactjs/commit/8bbd1e5))
+- **New:** **Check for changes.** Each connected store gets a select (off, 5, 15, 30 or 60 minutes) for how often it is asked for changed products, and a line with the last changes check: how many products were updated and removed, or why the check did not run ([`3bac67a`](https://github.com/dappros/ethora-app-reactjs/commit/3bac67a))
+- **New:** **Transfer an agent.** A Transfer action on your own agents opens a dialog to pick one of the Apps you own or may change the settings of and, optionally, one of its admins as the new owner; the dialog says when bots in other Apps still run the agent ([`549b164`](https://github.com/dappros/ethora-app-reactjs/commit/549b164))
+
+### Web Chat SDK (`sdk-reactjs`)
+> [ethora-chat-component](https://github.com/dappros/ethora-chat-component) | 6 commits / 26.10.11 → 26.12.2
+
+- **New:** **Translation on demand.** With a chat server in `on_demand` mode, a message that has no translation in the reader's language is asked of the room when its bubble comes into view, with "Translating..." meanwhile; in manual mode the Translate click asks the server first. The answer carries every translation the message has, one request runs per message and language, and at most four are in flight. Servers that translate at send time work as before ([`03e1c6f`](https://github.com/dappros/ethora-chat-component/commit/03e1c6f))
+- **Improved:** **Only what the reader stops on.** A message is asked for once its bubble has stayed on screen for 0.7 seconds, so scrolling through a long history asks nothing for what went past; a request still waiting is dropped when its bubble leaves the screen and asked again if it comes back ([`9288b8c`](https://github.com/dappros/ethora-chat-component/commit/9288b8c))
+- **New:** **Machine translation notice.** A small "Machine translation · may contain errors" line sits under every translated message in the reader's interface language, on by default (`showMachineTranslationNotice: false` hides it, `i18n.strings` key `translation.machineNotice` rewords it); "Show original" closes the translation ([`fd7e234`](https://github.com/dappros/ethora-chat-component/commit/fd7e234))
+- **Fixed:** **The chat stays on screen when the host app navigates.** A chat that stays mounted while a single-page site changes the path (a floating widget, a persistent layout) keeps its conversation; the multi-room layout still deselects the open room on navigation, and a single-room chat (`disableRooms`) is left alone ([`0106fc5`](https://github.com/dappros/ethora-chat-component/commit/0106fc5))
+- **Milestone:** **`@ethora/chat-component` 26.12.1 (1 Dec) and 26.12.2 (2 Dec) published**, the first releases on the 26.12 line ([`7293553`](https://github.com/dappros/ethora-chat-component/commit/7293553), [`5cd91a1`](https://github.com/dappros/ethora-chat-component/commit/5cd91a1))
+
+### React Native SDK (`sdk-reactnative`)
+> [ethora-chat-component-rn](https://github.com/dappros/ethora-chat-component-rn) | 2 commits / 26.11.6 → 26.12.1
+
+- **New:** **Machine translation notice** under translated messages, in the reader's interface language (English, French, Spanish, Portuguese, Haitian Creole, Chinese), on by default and switched off with `showMachineTranslationNotice: false` ([`92a38b3`](https://github.com/dappros/ethora-chat-component-rn/commit/92a38b3))
+- **Milestone:** **`@ethora/chat-component-rn` 26.12.1 published (1 Dec)** ([`a51f122`](https://github.com/dappros/ethora-chat-component-rn/commit/a51f122))
+
+### Ethora Mobile App (`app-react-native`)
+> [ethora-app-react-native](https://github.com/dappros/ethora-app-react-native)
+
+- **Milestone:** **Ethora Mobile for iOS is live in the App Store (2 Dec)**
+
+### AI Chat Widget (`ai-chat-widget`)
+> [ethora-ai-chat-widget](https://github.com/dappros/ethora-ai-chat-widget) | 2 commits / 26.11.27 → 26.12.2
+
+- **Fixed:** The open chat keeps its conversation when a single-page site changes the page without a reload ([`3f24169`](https://github.com/dappros/ethora-ai-chat-widget/commit/3f24169))
+- **Milestone:** **Widget v26.12.2 released (2 Dec)** on the 26.12.2 chat component ([`900fd60`](https://github.com/dappros/ethora-ai-chat-widget/commit/900fd60))
+
+### MCP Server (`mcp-server`)
+> [ethora-mcp-server](https://github.com/dappros/ethora-mcp-server) | 2 commits on main / 26.12.0 on npm
+
+- **Improved:** **Open HTTP sessions are bounded.** `ETHORA_MCP_MAX_SESSIONS` (default 64) caps the sessions a hosted server holds; past the cap the least recently used one is closed and its client re-initializes on the next call, so the server's memory stays level under many clients ([`75ea093`](https://github.com/dappros/ethora-mcp-server/commit/75ea093))
+- **Milestone:** **`@ethora/mcp-server` 26.12.0 published (2 Dec)** ([`0826023`](https://github.com/dappros/ethora-mcp-server/commit/0826023))
+
+### Backend SDK (`sdk-backend-integration`)
+> [ethora-sdk-backend-integration](https://github.com/dappros/ethora-sdk-backend-integration) | 2 commits / 26.12.1
+
+- **Improved:** **Quieter logs and leaner errors.** SDK logs carry no tokens, request payloads or response bodies in any environment, and an error thrown by an API call holds the status and a redacted body only ([`e269b6d`](https://github.com/dappros/ethora-sdk-backend-integration/commit/e269b6d), [`47d2499`](https://github.com/dappros/ethora-sdk-backend-integration/commit/47d2499))
+- **Improved:** `createUser` without a password generates a random one ([`e269b6d`](https://github.com/dappros/ethora-sdk-backend-integration/commit/e269b6d))
+- **Milestone:** **`@ethora/sdk-backend` 26.12.1 published (3 Dec)** ([`47d2499`](https://github.com/dappros/ethora-sdk-backend-integration/commit/47d2499))
+
+### Installer & Self-Hosting (`ethora-install`)
+> [ethora-install](https://github.com/dappros/ethora-install) | synced from the server deploy system
+
+- **New:** **Message translation can run on the install itself.** `services.translate.enabled: true` builds and runs the translation service as an optional container (about 100 MB of RAM, bound to the host only) against any OpenAI-compatible model; with `services.ejabberd.translate_url` left empty the chat server is pointed at it, and a URL set there still wins, so installs with an external translation server keep it ([`7bd5c33`](https://github.com/dappros/ethora-install/commit/7bd5c33))
+- **New:** **`services.ejabberd.translate_mode: on_demand`**, next to `sync` and `async`, in the host deploy and the compose bundle (Coolify and Dokploy templates included). `services.translate.max_text_length` (2,000 characters by default, `0` for no cap) delivers a longer message untranslated in every mode ([`67159ad`](https://github.com/dappros/ethora-install/commit/67159ad))
+- **Improved:** **Document uploads: one limit, stated everywhere.** The per-file limit is one Server setting in the admin console (Uploads, 25 MB unless changed), `services.backend.client_max_body_size` stays the ceiling of a whole upload and is passed to the API, and a request over it gets a JSON `413 REQUEST_TOO_LARGE` ([`7bd5c33`](https://github.com/dappros/ethora-install/commit/7bd5c33))
+- **Improved:** **`update.sh` checks the chat server's config before the chat server is touched**, stops when a render did not produce the install's own config, and writes every run to `deploy/.deploy-state/logs/` (the last 30 kept) ([`7bd5c33`](https://github.com/dappros/ethora-install/commit/7bd5c33))
+- **Improved:** **Service logs are rotated** on host installs: daily or past 200 MB, two weeks kept compressed, nothing to configure ([`b1ecd16`](https://github.com/dappros/ethora-install/commit/b1ecd16))
+- **Improved:** **Moderation loads its whole-image classifiers on demand** (`services.moderation.lazy_image_models`): they load on the first image and unload after 10 idle minutes, about 180 MB less while no images arrive ([`a24e2e0`](https://github.com/dappros/ethora-install/commit/a24e2e0))
+- **Improved:** The MCP env templates set `ETHORA_MCP_MAX_SESSIONS` to 64 for host, compose and Dokploy installs ([`71f4380`](https://github.com/dappros/ethora-install/commit/71f4380))
+
+### Platform API & AI Service (`platform`)
+> Platform API, AI service and translation service | 13 commits on release line 2610
+
+- **API:** **Transfer an agent.** `POST /v2/agents/:idOrAddress/transfer { appId, ownerId | ownerEmail }` moves an agent to another App and hands it to an owner who manages that App, so the App's admins manage it from then on; the reply lists the Apps whose bots still run the agent
+- **API:** **`message.metadata` in webhooks.** `message.created` and `message.unread` carry the attributes the sending client put on the message, or the metadata of the send-as-user API, as `data.message.metadata`. An integration can mark its own messages (for example `channel=sms` for a reply that arrived by SMS) and recognise them in the webhook without a lookup
+- **Improved:** **Product feeds keep up between refreshes.** Each WooCommerce feed asks the store only for the products saved since its last look, every 15 minutes by default (`incrementalMinutes`, `0` for off), and applies them: listed products are updated, and ones that went to draft, private, hidden or the trash are marked removed. Stock changes from orders are picked up with their product; the scheduled full refresh stays as the complete pass
+- **Improved:** **Document uploads.** `POST /v2/apps/:appId/sources/docs` has one per-file limit, published by the API so a client can check a file before sending it; a document that cannot be read (damaged, a scan without a text layer, an unsupported type) no longer fails the other files of the same upload: they are stored and the answer is a `422` naming the file and the reason
+- **New:** **Translation service in the platform.** The service the chat server calls for translations ships with the platform as a container; `target=` translates into one language or a list, language codes are reduced to their primary subtag (`en-CA` to `en`), and `MAX_TEXT_LENGTH` (2,000 characters by default) leaves a longer text untranslated
+- **Improved:** **Agents follow their App.** The agents of an archived or deleted App, or of an archived account, are switched off with it, and a restore brings back exactly the ones the archive switched off
+- **Improved:** The rendered API reference and the AI service's per-room state keep a bounded footprint on long-running servers
+
+### Chat Server & Infrastructure (`chat-server`)
+> Chat server, deploy system, monitoring and integrations | 15 commits
+
+- **New:** **`on_demand` translation mode.** A room message is delivered and archived as written, and a client asks the room for one message in its reader's language (`<translation xmlns="ethora:translate" id lang/>`). The archived message is the cache: a language it has is answered from it, another one is translated alone and added; readers asking for the same message and language at once share one translation, and who may ask follows the rule for reading the room's history. Sync and async modes behave as before
+- **Improved:** The archive event of a message carries its `<data/>` attributes, which is what `message.metadata` in webhooks is built from
+- **Improved:** The translation and moderation services start on a fresh install when they are switched on, and the local development config has translation enabled
+- **New:** **Monitoring.** Alerts for host swap above 75%, available memory under 300 MB and a process stopped by the kernel for memory
+- **Improved:** **Shopify app.** The embedded chat widget is 26.12.2 and the chat language selector is hidden by default
+
+### Monorepo (`ethora`)
+> [ethora](https://github.com/dappros/ethora) | 1 commit (plus daily submodule bumps)
+
+- **Docs:** Week 48 release notes ([`3916a20`](https://github.com/dappros/ethora/commit/3916a20))
+- **Milestone:** **`v26.12` tagged on Dec 2** (GitHub release "[v26.12](https://github.com/dappros/ethora/releases/tag/v26.12)")
+
+---
+
 ## Week 48 (Nov 23 – 29, 2026) — Store assistants answer from a product catalogue, filled from a WooCommerce store; Ethora Core goes live on Azure Marketplace and marketplace licences belong to their instance; user reports of a chat reach the moderation queue; one push token per install (React Native 26.11.6); calls share one ring window on server, web and mobile; the chat server loads rooms on demand
 
 **Contributors:** Borys Bordunov, Taras Filatov, Yurii T., Dmytro Berberov, Roman Leshchuh
