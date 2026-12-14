@@ -16,6 +16,108 @@
 
 ---
 
+## Week 50 (Dec 7 – 13, 2026) — Release line 2612 is cut: Claude, Amazon Bedrock and an App's own endpoint as model providers, a default model per App and daily spend caps in dollars; knowledge search v2 and a lighter crawler; Unanswered questions and Answer checks for agents; a community module turns chats into public forum topics; the chat server moves to PostgreSQL; Google Merchant feeds for store agents; web chat SDK 26.12.3; an Angular sample
+
+**Contributors:** Taras Filatov, Borys Bordunov, Yurii T., Roman Leshchuh, Dmytro Berberov
+**Total commits:** 34 across public SDK/app repos + 101 platform/server (excluding submodule bumps and install-mirror syncs) | **Active repos:** 10
+
+### Theme
+
+**Release line 2612 was cut on 12 December**, with `2701` opened behind it as the next development line, and the hosted service moved to 2612 on 14 December. The week is the largest of the quarter and has three lines.
+
+The first is **choice of AI models**. Until now an install had one OpenAI-compatible endpoint. On 2612 a model is named by a reference, and the platform routes each reply to the right provider: the primary endpoint, **Anthropic** (Claude through its own API), **Amazon Bedrock** (Claude in the AWS region the operator names), a second OpenAI-compatible endpoint, or **the App's own endpoint**. An App owner picks the App's default model in a new **AI models** tab and an agent can have its own. Spend is counted in dollars, with a **daily cap per App and per server** that is on by default and operator alerts on the way to it.
+
+The second is **answer quality**. **Knowledge search v2** indexes pages by their headings, gives every chunk a sentence of context, drops menus and footers, searches by meaning and by keyword together, and reranks the candidates before the agent reads them. The crawler fetches plain HTML first and starts a browser only where a site needs one, respects `robots.txt`, and refreshes a site from its sitemap. Two new agent tabs close the loop for the owner: **Unanswered** lists the questions the knowledge did not answer, most asked first, and **Answer checks** runs the owner's test questions on demand or nightly.
+
+The third is a **community module**: an App's chats become a public community of forums and topics, each topic with a page of its own and its live chat room, an AI agent that answers when nobody else does, and a harvest that turns good questions and answers from chats into topics after review. It is a licensed feature, off by default.
+
+Also this week: the **chat server keeps its data in PostgreSQL** and an existing install is copied over once on update; a store agent's catalogue can be filled from a **Google Merchant feed** by URL; every Node service runs with **heap and restart caps**; webhook delivery concurrency is a setting, with a **latency benchmark** in the deploy system; `@ethora/chat-component` **26.12.3**; a first **Angular sample**; and Ethora's MCP server is listed in the **Claude connector directory**.
+
+### Web App & Admin (`app-reactjs`)
+> [ethora-app-reactjs](https://github.com/dappros/ethora-app-reactjs) | 26 commits / branches 2610 and 2612
+
+- **New:** **AI models tab in the App settings.** The App's default chat model is picked from the models the server offers, grouped by provider with tier and price, and under Advanced the App can use its own OpenAI-compatible endpoint. An agent's Persona picks its model from the same list (the App default, an offered model, or a typed id). English, French and Spanish ([`fe9fba7`](https://github.com/dappros/ethora-app-reactjs/commit/fe9fba7), [`0d30e95`](https://github.com/dappros/ethora-app-reactjs/commit/0d30e95))
+- **New:** **AI budget in dollars.** Statistics shows today's AI spend and the App's daily cost cap, and the pause banner says which cap was reached; spend under a cent reads as `<$0.01` ([`fe9fba7`](https://github.com/dappros/ethora-app-reactjs/commit/fe9fba7), [`f55272c`](https://github.com/dappros/ethora-app-reactjs/commit/f55272c), [`fa68795`](https://github.com/dappros/ethora-app-reactjs/commit/fa68795))
+- **New:** **Message translation per App.** The same tab switches message translation on or off for the App and picks its model ([`fe97eda`](https://github.com/dappros/ethora-app-reactjs/commit/fe97eda))
+- **New:** **Unanswered and Answer checks tabs in the agent settings.** Unanswered lists the questions people asked that the agent's knowledge did not answer, or answered in part, most asked first with the other wordings grouped under each; the owner marks one as fixed, dismisses it, reopens it, or checks the open ones again after adding content. Answer checks holds test questions with the expected answer, runs them on demand or nightly, and shows the last run's verdicts, the change from the run before and a short trend ([`cf5b71f`](https://github.com/dappros/ethora-app-reactjs/commit/cf5b71f), [`7d511e5`](https://github.com/dappros/ethora-app-reactjs/commit/7d511e5))
+- **Improved:** Web Index and Documents show a notice for items waiting to be indexed, and Server settings name the full-crawl days, the refresh quiet hours and the indexing allowance ([`8288bef`](https://github.com/dappros/ethora-app-reactjs/commit/8288bef), [`b671e1f`](https://github.com/dappros/ethora-app-reactjs/commit/b671e1f))
+- **New:** **Community tab per App.** A review queue for the questions and answers found in chats, forums and topics, and the settings, with the member screens the public pages link to: start a topic, and a topic's chat on its own ([`c8ace78`](https://github.com/dappros/ethora-app-reactjs/commit/c8ace78), [`d4dada7`](https://github.com/dappros/ethora-app-reactjs/commit/d4dada7), [`c122763`](https://github.com/dappros/ethora-app-reactjs/commit/c122763), [`6f596f3`](https://github.com/dappros/ethora-app-reactjs/commit/6f596f3))
+- **New:** **Community: feed, look, team and insights.** A feed ordered for each member; the community's look and the team's mark; insights with polls and surveys; the members of each forum ([`7eff09a`](https://github.com/dappros/ethora-app-reactjs/commit/7eff09a), [`f6fd0d8`](https://github.com/dappros/ethora-app-reactjs/commit/f6fd0d8), [`6235ea6`](https://github.com/dappros/ethora-app-reactjs/commit/6235ea6), [`860e812`](https://github.com/dappros/ethora-app-reactjs/commit/860e812), [`49376ee`](https://github.com/dappros/ethora-app-reactjs/commit/49376ee))
+- **New:** **Community: own host names and publishing switches.** A community can answer on host names of its own, and two switches let the owner publish the assistant's answers, and open questions, without review ([`d8e5b90`](https://github.com/dappros/ethora-app-reactjs/commit/d8e5b90), [`73eb664`](https://github.com/dappros/ethora-app-reactjs/commit/73eb664), [`7d2a594`](https://github.com/dappros/ethora-app-reactjs/commit/7d2a594))
+- **New:** **Google Merchant feed in Agent Settings > Products.** The connect form gets a store type: WooCommerce (address and REST API key, as before) or a Google Merchant feed (the feed URL only). Feed errors (not a feed, empty, cut off, too large) are explained in plain words ([`cc893e6`](https://github.com/dappros/ethora-app-reactjs/commit/cc893e6))
+- **Improved:** **Inviting a user shows a set-password link** in place of a temporary password ([`b05e9ba`](https://github.com/dappros/ethora-app-reactjs/commit/b05e9ba))
+- **Improved:** **Document uploads are checked against the server's limits before sending**, and a server error is shown as the server worded it ([`a09d26a`](https://github.com/dappros/ethora-app-reactjs/commit/a09d26a))
+- **Improved:** App navigation: the safety preset is applied on "Skip integration", and a sign-up hint sits by "Open app" ([`6ab6094`](https://github.com/dappros/ethora-app-reactjs/commit/6ab6094))
+- **Fixed:** Flow submissions are requested only for the agents the signed-in user owns ([`d20903b`](https://github.com/dappros/ethora-app-reactjs/commit/d20903b))
+
+### Web Chat SDK (`sdk-reactjs`)
+> [ethora-chat-component](https://github.com/dappros/ethora-chat-component) | 2 commits / 26.12.2 → 26.12.3
+
+- **Fixed:** A sign-in started with `initBeforeLoad` is kept when the provider's effect runs again, so a host that re-renders during start-up stays signed in ([`819391a`](https://github.com/dappros/ethora-chat-component/commit/819391a))
+- **Milestone:** **`@ethora/chat-component` 26.12.3 published (8 Dec)** ([`6b37506`](https://github.com/dappros/ethora-chat-component/commit/6b37506))
+
+### Angular Sample (`ethora-angular-sample`)
+> [ethora-angular-sample](https://github.com/dappros/ethora-angular-sample) | 1 commit / new repository
+
+- **New:** **Ethora chat in an Angular app.** A minimal sample that embeds `@ethora/chat-component` in Angular through a small wrapper component: install the packages, add the chat stylesheet, pass a user JWT issued by your backend ([`a25ee1d`](https://github.com/dappros/ethora-angular-sample/commit/a25ee1d))
+
+### Ethora Mobile App (`app-react-native`)
+> [ethora-app-react-native](https://github.com/dappros/ethora-app-react-native) | 1 commit
+
+- **Improved:** The app builds on `@ethora/chat-component-rn` 26.12.1 ([`9b1420f`](https://github.com/dappros/ethora-app-react-native/commit/9b1420f))
+
+### Backend SDK (`sdk-backend-integration`)
+> [ethora-sdk-backend-integration](https://github.com/dappros/ethora-sdk-backend-integration) | 1 commit on main
+
+- **Fixed:** **Single-name users keep their name.** `createUser` sends an empty last name as given, so a user created with one name is shown under that name; `updateUsers` can clear a last name, and a server from before release line 2610 gets the earlier request on retry. On `main`, in the next npm release ([`43c387f`](https://github.com/dappros/ethora-sdk-backend-integration/commit/43c387f))
+
+### MCP Server (`mcp-server`)
+> [ethora-mcp-server](https://github.com/dappros/ethora-mcp-server) | 26.12.0 on npm
+
+- **Milestone:** **Ethora is listed in the Claude connector directory** as a community connector (11 Dec)
+
+### Installer & Self-Hosting (`ethora-install`)
+> [ethora-install](https://github.com/dappros/ethora-install) | synced from the server deploy system
+
+- **New:** **The chat server on PostgreSQL.** The chat server's database moves from MySQL to PostgreSQL 16, on the image the AI module already runs. An existing install is copied over once on update: every table, with row counts compared per table and the run recorded. Host installs, the compose bundle and the platform templates carry the change ([`6109c50`](https://github.com/dappros/ethora-install/commit/6109c50), [`3c067c9`](https://github.com/dappros/ethora-install/commit/3c067c9))
+- **New:** **Community module switch.** `deploy.yml` gains `community: { enabled, hosts }` (`configure.sh --community` on the compose bundle): `enabled` is the server switch and `hosts` lists host names that show a community at their root, each with its own certificate. The Helm chart and the Cloudron package carry the switch and the `/community/` route ([`20f915b`](https://github.com/dappros/ethora-install/commit/20f915b))
+- **Improved:** **Heap and restart caps on every Node service**, so one service under memory pressure restarts alone; the Umbrel and CasaOS packages are regenerated with them ([`8982d11`](https://github.com/dappros/ethora-install/commit/8982d11))
+- **New:** **Webhook latency benchmark** under `deploy/bench/webhooks`: users send over XMPP WebSocket at stepped rates and a receiver checks each signature and records the time from send to webhook (p50, p95, p99), against the local stack or two hosts over SSH ([`0d128e4`](https://github.com/dappros/ethora-install/commit/0d128e4))
+- **Docs:** Operator notes: moderation runs only the image classifiers the configured image level reads ([`508ff69`](https://github.com/dappros/ethora-install/commit/508ff69))
+
+### Platform API & AI Service (`platform`)
+> Platform API, AI service and crawler | 70 commits on release lines 2610 and 2612
+
+- **New:** **Model providers.** A model is named by a reference: a bare id runs on the primary endpoint, and `anthropic:`, `bedrock:`, `extra:` (a second OpenAI-compatible endpoint) and `custom:` (the App's own endpoint) route to those providers. Claude runs through the Anthropic API or through Amazon Bedrock in the region the operator sets, tool calls included. The default `AI_CHAT_MODEL=auto` picks Claude Sonnet 5.5 where an Anthropic key is set and `gpt-6-luna` otherwise
+- **API:** **`GET/PUT /v2/apps/:appId/ai-settings`**: the App's default chat model and its own OpenAI-compatible endpoint, whose key is stored encrypted and never returned. A reply's model is the agent's, else the App default, else the server's; `GET /v2/agents/models` adds a catalogue with tier and price
+- **New:** **Spend in dollars, capped by default.** Every AI call is priced from the model catalogue; a daily cap per App (`AI_APP_DAILY_COST_CAP_USD`, 2 by default) and per server (`AI_SERVER_DAILY_COST_CAP_USD`, 20 by default) pauses AI when reached, `0` turns a cap off, and operators get alerts at 50, 80 and 100% of the server cap and when an App spends well above its usual day
+- **New:** **Knowledge search v2.** Pages and documents are split at their headings into pieces that carry "Page title > Section", each with one sentence of context written at indexing; menus, footers and link lists are dropped before they reach the knowledge base. Search combines 1,536-dimension vectors with keyword hits, rewrites a short follow-up into a standalone query, and reranks the candidates. Existing knowledge is re-embedded in the background
+- **New:** **Agent quality.** When the first search does not answer a question, the agent searches again with rephrasings; questions the knowledge did not answer are kept per agent, grouped by meaning with personal details removed (Unanswered); and answer checks run an owner's test questions against expected answers, on demand or nightly
+- **Improved:** **Crawler.** A site is fetched as plain HTML first and the headless browser is used only where a site needs it; `robots.txt` is respected; a scheduled refresh within a week of the last full crawl reads the sitemap and fetches only changed pages; client-rendered pages are waited for, and pages that repeat an earlier page are stored once
+- **New:** **Message translation per App**: on or off, and its model, in the App's AI settings, with the spend counted to the App. The AI service now answers the translation API the chat server calls, with any configured model
+- **Improved:** Apps on paid plans are indexed first and have a larger daily indexing allowance; long pages and large re-index runs are processed in parallel batches
+- **New:** **Community module.** Forums and topics with permanent addresses, rendered as plain HTML on the App's own host name with structured data and a sitemap; an AI agent answers in topic rooms and links the nearest topic; a harvest finds good questions and answers in public and website-assistant chats, removes personal details and sends them to a review queue (or publishes them when the owner asks for it); a feed ordered for each member with the reason each topic is shown, search by meaning, polls, surveys, joining forums, following topics, pinned announcements, insights and a theme. Licensed feature `community`, off by default; each App switches its community on
+- **API:** **Google Merchant feeds.** `kind: 'google-merchant'` next to `'woocommerce'` in `/v2/agents/:id/product-feeds` fills an agent's catalogue from a feed URL, without an API key: a sale price is the price while it applies, and backorder and preorder items say from when they can be ordered
+- **API:** Wallet sign-in uses a server-issued Sign-In with Ethereum challenge: `POST /v2/users/wallet/challenge`, then `POST /v2/users/wallet/sign-in`
+- **Improved:** **Webhook delivery.** `WEBHOOK_DELIVERY_CONCURRENCY` (50 by default) and `WEBHOOK_TIMEOUT_MS` (10 s by default) are settings, and the daily statistics write costs a fifth of the CPU per message
+- **Improved:** Settings saved in the admin console's Server settings take precedence for the AI service; document parsing runs with its own memory caps
+
+### Chat Server & Infrastructure (`chat-server`)
+> Chat server and deploy system | 31 commits
+
+- **New:** **PostgreSQL as the chat server's database.** The chat server and the platform's reads of its message archive (message viewer, unread counts, message deletion) use PostgreSQL, so an install can run one database engine for chat and AI
+- **Improved:** Every translation request names its room, in every mode, which is how an App's own translation settings and spend apply
+- **Improved:** AI Postgres memory is sized from the host's RAM, and the crawler is held to one CPU core by default (`CRAWLER_CPUS`)
+- **New:** `ai.anthropic_api_key` in `deploy.yml` (`--anthropic-key` in the setup scripts) for host installs, the compose bundle and the Coolify and Dokploy templates
+- **Milestone:** **Release lines `2611`, `2612` and `2701` created (12 Dec).** `2612` is the production line; `2701` is the development line after it. The hosted service moved to `2612` on 14 December
+
+### Monorepo (`ethora`)
+> [ethora](https://github.com/dappros/ethora) | 3 commits (plus daily submodule bumps)
+
+- **Docs:** Week 49 release notes ([`3975bfb`](https://github.com/dappros/ethora/commit/3975bfb), [`3453885`](https://github.com/dappros/ethora/commit/3453885), [`e35726b`](https://github.com/dappros/ethora/commit/e35726b))
+
+---
+
 ## Week 49 (Nov 30 – Dec 6, 2026) — Version 26.12 ships; translation on demand: a message is translated when a reader opens it, into that reader's language; web chat SDK 26.12.1 and 26.12.2 with a machine translation notice and a chat that survives navigation; a Products tab connects a WooCommerce store to an agent and keeps prices and stock current between refreshes; agents move between Apps and owners; webhooks carry the message's metadata; the translation service runs on the install itself
 
 **Contributors:** Borys Bordunov, Yurii T., Dmytro Berberov, Roman Leshchuh, Taras Filatov
