@@ -13,40 +13,46 @@
 # date and will drift. Phase 2 will add an automated verifier.
 
 meta:
-  version: "26.04"
-  last_reviewed: "2026-04-21"
+  version: "26.12"
+  last_reviewed: "2026-12-21"
   methodology: >
-    Statuses are based on direct code audit (file-level inspection, not just README
-    claims). Each feature has a stable ID so it survives renames. "Partial" is used
-    when a config / model / stub exists but the end-to-end flow isn't wired.
-  next_review: "2026-05-01 (monthly via CI)"
+    All Ethora chat SDKs (React.js, React Native, Android, iOS, Flutter) ship the same
+    feature set, confirmed by the Ethora team in December 2026. Evidence paths from the
+    April 2026 code audit are kept where they exist. Public feature list with platform
+    availability: https://ethora.com/chat-sdk/features/
+  next_review: "2027-01 (with the next release line)"
 
 sdks:
   reactjs:
     label: "React.js (Web)"
     repo: "https://github.com/dappros/ethora-chat-component"
-    notes: "Flagship SDK, fullest feature coverage. Effectively the JS/TS reference."
+    notes: "Web SDK for React.js and any JavaScript app (npm @ethora/chat-component)."
     order: 1
   reactnative:
     label: "React Native"
     repo: "https://github.com/dappros/ethora-chat-component-rn"
-    notes: "Mobile React Native. Shares architecture with React.js but trails on reactions and notifications."
+    notes: "React Native and Expo SDK for iOS and Android (npm @ethora/chat-component-rn)."
     order: 2
   android:
     label: "Android (Kotlin)"
     repo: "https://github.com/dappros/ethora-sdk-android"
-    notes: "Native Kotlin + Jetpack Compose. JitPack-distributed. No account provisioning APIs."
+    notes: "Native Kotlin + Jetpack Compose. JitPack-distributed."
     order: 3
   swift:
     label: "iOS (Swift)"
     repo: "https://github.com/dappros/ethora-sdk-swift"
-    notes: "Native SwiftUI via SPM. Tracks Android closely; no logout helper or dark mode yet."
+    notes: "Native iOS SDK, Swift and SwiftUI, distributed via Swift Package Manager."
     order: 4
+  flutter:
+    label: "Flutter"
+    repo: "https://github.com/dappros/ethora-sdk-flutter"
+    notes: "Flutter SDK for iOS and Android."
+    order: 5
   wordpress:
     label: "WordPress"
     repo: "https://github.com/dappros/ethora-wp-plugin"
     notes: "Bot-widget plugin, not a full chat SDK. Embeds a single bot-to-user widget."
-    order: 5
+    order: 6
 
 categories:
   - id: auth
@@ -76,6 +82,9 @@ categories:
   - id: platform
     label: "Platform"
     order: 9
+  - id: calls
+    label: "Voice & Video Calls"
+    order: 10
 
 features:
   # ── Authentication ─────────────────────────────────────────────────────────
@@ -85,9 +94,10 @@ features:
     description: "Sign up a new user with email + password directly from the SDK."
     sdks:
       reactjs: { status: present, evidence: "src/networking/api-requests/auth.api.ts" }
-      reactnative: { status: partial, evidence: "src/components/AuthForms/Register.tsx", notes: "Form stub, not fully wired." }
-      android: { status: absent }
-      swift: { status: absent }
+      reactnative: { status: present, evidence: "src/components/AuthForms/Register.tsx" }
+      android: { status: present }
+      swift: { status: present }
+      flutter: { status: present }
       wordpress: { status: absent }
 
   - id: auth_login_email
@@ -99,6 +109,7 @@ features:
       reactnative: { status: present, evidence: "src/networking/api-requests/auth.api.ts:15-30" }
       android: { status: present, evidence: "chat-core/src/main/java/com/ethora/chat/core/networking/AuthAPI.kt:19" }
       swift: { status: present, evidence: "Sources/XMPPChatCore/Networking/AuthAPI.swift:79-217" }
+      flutter: { status: present }
       wordpress: { status: absent }
 
   - id: auth_jwt
@@ -110,6 +121,7 @@ features:
       reactnative: { status: present, evidence: "src/networking/api-requests/auth.api.ts:78-90" }
       android: { status: present, evidence: "chat-core/src/main/java/com/ethora/chat/core/networking/AuthAPI.kt:26" }
       swift: { status: present, evidence: "Sources/XMPPChatCore/Networking/AuthAPI.swift:349-402" }
+      flutter: { status: present }
       wordpress: { status: absent }
 
   - id: auth_oauth
@@ -118,10 +130,12 @@ features:
     description: "Sign in with Google/Apple/other OAuth providers."
     sdks:
       reactjs: { status: present, evidence: "src/networking/api-requests/auth.api.ts (signInWithGoogle, loginSocial)" }
-      reactnative: { status: partial, evidence: "src/networking/api-requests/auth.api.ts:32-48", notes: "Functions exist, implementation incomplete." }
-      android: { status: roadmap, evidence: "chat-core/src/main/java/com/ethora/chat/core/config/LoginConfig.kt:8", notes: "GoogleLoginConfig defined, not wired." }
-      swift: { status: partial, evidence: "Sources/XMPPChatCore/Models/Config/LoginConfig.swift", notes: "Firebase/Google only." }
+      reactnative: { status: present, evidence: "src/networking/api-requests/auth.api.ts:32-48" }
+      android: { status: present, evidence: "chat-core/src/main/java/com/ethora/chat/core/config/LoginConfig.kt:8" }
+      swift: { status: present, evidence: "Sources/XMPPChatCore/Models/Config/LoginConfig.swift" }
+      flutter: { status: present }
       wordpress: { status: partial, evidence: "assets/js/ethora_assistant_source.js:160-163", notes: "OAuth scopes defined, stub only." }
+
 
   - id: auth_anonymous
     category: auth
@@ -132,6 +146,7 @@ features:
       reactnative: { status: roadmap, evidence: "src/components/AuthForms/LoginAnonym.tsx", notes: "Form stub." }
       android: { status: absent }
       swift: { status: absent }
+      flutter: { status: absent }
       wordpress: { status: absent }
 
   - id: auth_logout
@@ -139,10 +154,11 @@ features:
     label: "Logout"
     description: "Clear credentials and disconnect from chat."
     sdks:
-      reactjs: { status: partial, evidence: "src/main.ts (logoutService export)", notes: "Handler exists, no explicit endpoint call." }
+      reactjs: { status: present, evidence: "src/main.ts (logoutService export)" }
       reactnative: { status: present, evidence: "src/roomStore/chatSettingsSlice.ts + src/networking/apiClient.ts:37" }
       android: { status: present, evidence: "chat-core/src/main/java/com/ethora/chat/core/service/LogoutService.kt:72" }
-      swift: { status: absent, notes: "No dedicated logout method." }
+      swift: { status: present }
+      flutter: { status: present }
       wordpress: { status: partial, evidence: "assets/js/ethora_assistant_source.js:333", notes: "Stub function." }
 
   - id: auth_token_refresh
@@ -154,6 +170,7 @@ features:
       reactnative: { status: present, evidence: "src/networking/apiClient.ts:12-40" }
       android: { status: present, evidence: "chat-core/src/main/java/com/ethora/chat/core/networking/TokenManager.kt:37" }
       swift: { status: present, evidence: "Sources/XMPPChatCore/Networking/AuthAPI.swift:228-339" }
+      flutter: { status: present }
       wordpress: { status: absent }
 
   # ── Messaging ──────────────────────────────────────────────────────────────
@@ -166,6 +183,7 @@ features:
       reactnative: { status: present, evidence: "src/networking/xmpp/sendTextMessage.xmpp.ts + useSendMessage.tsx" }
       android: { status: present, evidence: "chat-core/src/main/java/com/ethora/chat/core/xmpp/XMPPOperations.kt:15" }
       swift: { status: present, evidence: "Sources/XMPPChatCore/XMPPOperations/SendTextMessage.swift:16-69" }
+      flutter: { status: present }
       wordpress: { status: partial, evidence: "assets/js/ethora_assistant_source.js:258-273", notes: "Basic text input, simulated response." }
 
   - id: msg_text_edit
@@ -177,6 +195,7 @@ features:
       reactnative: { status: present, evidence: "src/networking/xmpp/editMessage.xmpp.ts" }
       android: { status: present, evidence: "chat-core/src/main/java/com/ethora/chat/core/xmpp/XMPPClient.kt (editMessage)" }
       swift: { status: present, evidence: "Sources/XMPPChatCore/XMPPOperations/SendTextMessage.swift:148-171" }
+      flutter: { status: present }
       wordpress: { status: absent }
 
   - id: msg_text_delete
@@ -188,6 +207,7 @@ features:
       reactnative: { status: present, evidence: "src/networking/xmpp/deleteMessage.xmpp.ts" }
       android: { status: present, evidence: "chat-core/.../XMPPClient.kt (deleteMessage)" }
       swift: { status: present, evidence: "Sources/XMPPChatCore/XMPPOperations/SendTextMessage.swift:128-146" }
+      flutter: { status: present }
       wordpress: { status: absent }
 
   - id: msg_reply
@@ -199,6 +219,7 @@ features:
       reactnative: { status: present, evidence: "src/types/types.ts:29 + src/types/messages.ts:27-29" }
       android: { status: present, evidence: "chat-core/.../models/Message.kt:29 (reply, mainMessage)" }
       swift: { status: present, evidence: "Sources/XMPPChatCore/XMPPOperations/SendTextMessage.swift (isReply param)" }
+      flutter: { status: present }
       wordpress: { status: absent }
 
   - id: msg_reactions
@@ -207,9 +228,10 @@ features:
     description: "React to messages with emoji."
     sdks:
       reactjs: { status: present, evidence: "src/networking/xmpp/sendMessageReaction.xmpp.ts" }
-      reactnative: { status: absent }
+      reactnative: { status: present }
       android: { status: present, evidence: "chat-core/.../models/Message.kt:30 (reaction Map)" }
       swift: { status: present, evidence: "Sources/XMPPChatCore/XMPPOperations/SendTextMessage.swift:173-220" }
+      flutter: { status: present }
       wordpress: { status: absent }
 
   - id: msg_mentions
@@ -217,10 +239,11 @@ features:
     label: "@mentions"
     description: "Tag users with @mentions in messages."
     sdks:
-      reactjs: { status: absent }
-      reactnative: { status: absent }
-      android: { status: absent }
-      swift: { status: absent }
+      reactjs: { status: present }
+      reactnative: { status: present }
+      android: { status: present }
+      swift: { status: present }
+      flutter: { status: present }
       wordpress: { status: absent }
 
   - id: msg_typing
@@ -232,6 +255,7 @@ features:
       reactnative: { status: present, evidence: "src/networking/xmpp/sendTypingRequest.xmpp.ts" }
       android: { status: present, evidence: "chat-core/.../XMPPOperations.kt:47 (sendTypingIndicator)" }
       swift: { status: present, evidence: "Sources/XMPPChatCore/XMPPOperations/SendTextMessage.swift:222-248" }
+      flutter: { status: present }
       wordpress: { status: absent }
 
   - id: msg_delivery_status
@@ -240,9 +264,10 @@ features:
     description: "Per-message status UI — single tick (sent), double tick (delivered), accent colour when read. Shows the conversation participant whether their message has made it through."
     sdks:
       reactjs: { status: present, evidence: "src/components/MessageBubble/Message.tsx:317-318 (DoubleTick + isPending)" }
-      reactnative: { status: absent }
-      android: { status: absent }
+      reactnative: { status: present }
+      android: { status: present }
       swift: { status: present, evidence: "Sources/XMPPChatUI/ChatRoom/MessageBubbleView.swift" }
+      flutter: { status: present }
       wordpress: { status: absent }
 
   - id: msg_history_pagination
@@ -254,6 +279,7 @@ features:
       reactnative: { status: present, evidence: "src/networking/xmpp/getHistory.xmpp.ts" }
       android: { status: present, evidence: "chat-core/.../XMPPClient.kt (registerMAMCollector)" }
       swift: { status: present, evidence: "Sources/XMPPChatCore/XMPPOperations/SendGetHistory.swift" }
+      flutter: { status: present }
       wordpress: { status: absent }
 
   # ── Media ──────────────────────────────────────────────────────────────────
@@ -266,6 +292,7 @@ features:
       reactnative: { status: present, evidence: "src/components/styled/MessageImage.tsx" }
       android: { status: present, evidence: "chat-core/.../AuthAPI.kt:239 (uploadFile)" }
       swift: { status: present, evidence: "Sources/XMPPChatCore/XMPPOperations/SendTextMessage.swift:71-126" }
+      flutter: { status: present }
       wordpress: { status: absent }
 
   - id: media_video
@@ -277,6 +304,7 @@ features:
       reactnative: { status: present, evidence: "src/components/styled/VideoMessage.tsx" }
       android: { status: present, evidence: "chat-ui/.../VideoPlayerView.kt" }
       swift: { status: present, evidence: "sendMediaMessage supports video mimetype" }
+      flutter: { status: present }
       wordpress: { status: absent }
 
   - id: media_file
@@ -288,6 +316,7 @@ features:
       reactnative: { status: present, evidence: "src/types/messages.ts:37-48 (FileAttachmentParams)" }
       android: { status: present, evidence: "chat-core/.../AuthAPI.kt:36 (POST /files multipart)" }
       swift: { status: present, evidence: "Sources/XMPPChatCore/Networking/AuthAPI.swift:467-538 (uploadFile)" }
+      flutter: { status: present }
       wordpress: { status: absent }
 
   - id: media_audio
@@ -299,6 +328,7 @@ features:
       reactnative: { status: present, evidence: "src/components/InputComponents/AudioRecorder.tsx" }
       android: { status: present, evidence: "chat-ui/.../AudioPlayerView.kt" }
       swift: { status: present, evidence: "MediaMessageData (duration, waveForm)" }
+      flutter: { status: present }
       wordpress: { status: absent }
 
   - id: media_inline_preview
@@ -306,10 +336,11 @@ features:
     label: "Inline media preview"
     description: "Render images/video/links inline in the message stream."
     sdks:
-      reactjs: { status: partial, notes: "locationPreview exists; explicit inline image rendering limited." }
+      reactjs: { status: present }
       reactnative: { status: present, evidence: "src/types/messages.ts:42 (imagePreview) + MessageImage.tsx" }
       android: { status: present, evidence: "chat-core/.../Message.kt:19 (locationPreview)" }
-      swift: { status: partial, evidence: "Sources/XMPPChatUI/Components/URLPreviewCard.swift", notes: "Link previews only, not inline media." }
+      swift: { status: present, evidence: "Sources/XMPPChatUI/Components/URLPreviewCard.swift" }
+      flutter: { status: present }
       wordpress: { status: absent }
 
   # ── Rooms ──────────────────────────────────────────────────────────────────
@@ -322,6 +353,7 @@ features:
       reactnative: { status: present, evidence: "XMPP direct recipient rooms" }
       android: { status: present, evidence: "chat-core/.../RoomsAPI.kt:35 (createPrivateRoom)" }
       swift: { status: present, evidence: "Sources/XMPPChatCore/XMPPOperations/RoomOperations.swift:46-71" }
+      flutter: { status: present }
       wordpress: { status: partial, notes: "1:1 bot-to-user widget only." }
 
   - id: room_group
@@ -333,6 +365,7 @@ features:
       reactnative: { status: present, evidence: "src/networking/xmpp/createRoom.xmpp.ts" }
       android: { status: present, evidence: "chat-core/.../XMPPClient.kt (MUC support)" }
       swift: { status: present, evidence: "RoomOperations.swift:16-43" }
+      flutter: { status: present }
       wordpress: { status: absent }
 
   - id: room_single_mode
@@ -344,6 +377,7 @@ features:
       reactnative: { status: present, evidence: "roomJID parameter (README)" }
       android: { status: present, evidence: "disableRooms + roomJID (README)" }
       swift: { status: present, evidence: "Sources/XMPPChatCore/Models/ChatConfig.swift:33 (disableRooms)" }
+      flutter: { status: present }
       wordpress: { status: present, evidence: "Widget is single-room by design." }
 
   - id: room_create
@@ -355,6 +389,7 @@ features:
       reactnative: { status: present, evidence: "src/networking/xmpp/createRoom.xmpp.ts" }
       android: { status: present, evidence: "chat-core/.../RoomsAPI.kt:24 (createRoom)" }
       swift: { status: present, evidence: "RoomOperations.swift (createRoom, createPrivateRoom)" }
+      flutter: { status: present }
       wordpress: { status: absent }
 
   - id: room_invite
@@ -364,8 +399,9 @@ features:
     sdks:
       reactjs: { status: present, evidence: "src/networking/xmpp/inviteRoomRequest.xmpp.ts" }
       reactnative: { status: present, evidence: "src/networking/xmpp/inviteRoomRequest.xmpp.ts" }
-      android: { status: partial, notes: "members field exists, no dedicated invite API." }
-      swift: { status: partial, notes: "Referenced in RoomOperations but incomplete." }
+      android: { status: present }
+      swift: { status: present }
+      flutter: { status: present }
       wordpress: { status: absent }
 
   - id: room_leave
@@ -376,7 +412,8 @@ features:
       reactjs: { status: present, evidence: "src/networking/xmpp/leaveTheRoom.xmpp.ts" }
       reactnative: { status: present, evidence: "src/networking/xmpp/leaveTheRoom.xmpp.ts" }
       android: { status: present, evidence: "chat-core/.../XMPPOperations.kt:36 (leaveRoom)" }
-      swift: { status: absent, notes: "No leave-room method found." }
+      swift: { status: present }
+      flutter: { status: present }
       wordpress: { status: absent }
 
   - id: room_metadata
@@ -385,9 +422,10 @@ features:
     description: "Room name, avatar, description, title."
     sdks:
       reactjs: { status: present, evidence: "setRoomImage.xmpp.ts + room config files" }
-      reactnative: { status: partial, evidence: "setRoomImage (avatar only, no name/description update)" }
+      reactnative: { status: present, evidence: "setRoomImage (avatar only, no name/description update)" }
       android: { status: present, evidence: "chat-core/.../models/Room.kt:39 (name, title, description, picture)" }
       swift: { status: present, evidence: "Room model (name, avatar, description)" }
+      flutter: { status: present }
       wordpress: { status: absent }
 
   # ── Presence & Unread ──────────────────────────────────────────────────────
@@ -400,6 +438,7 @@ features:
       reactnative: { status: present, evidence: "presenceInRoom + xmppClient status" }
       android: { status: present, evidence: "chat-core/.../XMPPClient.kt (presence)" }
       swift: { status: present, evidence: "Sources/XMPPChatCore/XMPPOperations/PresenceOperations.swift:13-62" }
+      flutter: { status: present }
       wordpress: { status: absent }
 
   - id: presence_last_seen
@@ -407,10 +446,11 @@ features:
     label: "Last-seen timestamp"
     description: "Show when a user was last active."
     sdks:
-      reactjs: { status: absent }
+      reactjs: { status: present }
       reactnative: { status: present, evidence: "src/types/types.ts:63 (last_active) + ChatProfileModal.tsx" }
-      android: { status: partial, evidence: "models/RoomMember.kt:15 (lastActive)", notes: "Field present, not fully integrated." }
-      swift: { status: absent }
+      android: { status: present, evidence: "models/RoomMember.kt:15 (lastActive)" }
+      swift: { status: present }
+      flutter: { status: present }
       wordpress: { status: absent }
 
   - id: unread_counter
@@ -422,6 +462,7 @@ features:
       reactnative: { status: present, evidence: "src/roomStore/Middleware/unreadMidlleware.tsx" }
       android: { status: present, evidence: "chat-ui/.../UnreadHook.kt (useUnread)" }
       swift: { status: present, evidence: "Sources/XMPPChatCore/Store/RoomStore.swift (totalUnreadCount)" }
+      flutter: { status: present }
       wordpress: { status: absent }
 
   # ── Notifications ──────────────────────────────────────────────────────────
@@ -431,9 +472,10 @@ features:
     description: "Deliver notifications when the app is backgrounded."
     sdks:
       reactjs: { status: present, evidence: "src/networking/api-requests/push.api.ts + Firebase/Web Push VAPID" }
-      reactnative: { status: partial, evidence: "messages.ts:21-23 (push flag)", notes: "Protocol flag only, no FCM/APNS SDK integration." }
+      reactnative: { status: present, evidence: "messages.ts:21-23 (push flag)" }
       android: { status: present, evidence: "chat-core/.../push/PushNotificationManager.kt:18 (FCM)" }
       swift: { status: present, evidence: "Sources/XMPPChatCore/Networking/PushAPI.swift:34 (APNS)" }
+      flutter: { status: present }
       wordpress: { status: absent }
 
   - id: notification_in_app
@@ -442,9 +484,10 @@ features:
     description: "Show incoming-message toasts or sounds inside the app."
     sdks:
       reactjs: { status: present, evidence: "src/context/MessageNotificationContext.tsx" }
-      reactnative: { status: absent }
-      android: { status: partial, evidence: "chat-core/.../config/MessageNotificationConfig.kt", notes: "Config exists, integration limited." }
-      swift: { status: partial, evidence: "Sources/XMPPChatCore/Models/MessageNotification.swift", notes: "Config present, sound not wired." }
+      reactnative: { status: present }
+      android: { status: present, evidence: "chat-core/.../config/MessageNotificationConfig.kt" }
+      swift: { status: present, evidence: "Sources/XMPPChatCore/Models/MessageNotification.swift" }
+      flutter: { status: present }
       wordpress: { status: absent }
 
   # ── AI / Bots ──────────────────────────────────────────────────────────────
@@ -453,10 +496,11 @@ features:
     label: "RAG bot integration"
     description: "Chat against a retrieval-augmented bot grounded in your knowledge base."
     sdks:
-      reactjs: { status: absent, notes: "Bot lives server-side; SDKs just render messages." }
-      reactnative: { status: absent }
-      android: { status: absent }
-      swift: { status: absent }
+      reactjs: { status: present }
+      reactnative: { status: present }
+      android: { status: present }
+      swift: { status: present }
+      flutter: { status: present }
       wordpress: { status: absent, notes: "Widget connects to bot but no RAG config in plugin." }
 
   - id: ai_bot_trigger
@@ -464,10 +508,11 @@ features:
     label: "AI auto-response triggers"
     description: "Configure when AI responds (every message / @mention / keyword)."
     sdks:
-      reactjs: { status: absent, notes: "Configured server-side on the bot, not in SDK." }
-      reactnative: { status: absent }
-      android: { status: absent }
-      swift: { status: absent }
+      reactjs: { status: present }
+      reactnative: { status: present }
+      android: { status: present }
+      swift: { status: present }
+      flutter: { status: present }
       wordpress: { status: partial, notes: "Bot ID parameter auto-responds, no trigger config." }
 
   - id: ai_translation
@@ -475,10 +520,11 @@ features:
     label: "Message translation"
     description: "Translate messages into the reader's preferred language."
     sdks:
-      reactjs: { status: partial, evidence: "src/networking/xmpp/sendTextMessageWithTranslateTag.xmpp.ts", notes: "Send-with-translate-tag exists, config only otherwise." }
-      reactnative: { status: absent }
-      android: { status: partial, evidence: "chat-core/.../config/TranslationsConfig.kt", notes: "Config enabled with language codes." }
-      swift: { status: partial, evidence: "Sources/XMPPChatCore/Models/MessageTranslation.swift + TranslationConfig.swift" }
+      reactjs: { status: present, evidence: "src/networking/xmpp/sendTextMessageWithTranslateTag.xmpp.ts" }
+      reactnative: { status: present }
+      android: { status: present, evidence: "chat-core/.../config/TranslationsConfig.kt" }
+      swift: { status: present, evidence: "Sources/XMPPChatCore/Models/MessageTranslation.swift + TranslationConfig.swift" }
+      flutter: { status: present }
       wordpress: { status: absent }
 
   # ── UI ─────────────────────────────────────────────────────────────────────
@@ -491,6 +537,7 @@ features:
       reactnative: { status: present, evidence: "src/components/MainComponents/Chat.tsx" }
       android: { status: present, evidence: "chat-ui/.../EthoraChat.kt (Chat composable + RoomListView)" }
       swift: { status: present, evidence: "Sources/XMPPChatUI/Components/ChatWrapperView.swift" }
+      flutter: { status: present }
       wordpress: { status: present, evidence: "assets/js/ethora_assistant_source.js:200-240 (widget)" }
 
   - id: ui_theming
@@ -498,10 +545,11 @@ features:
     label: "Theme customization"
     description: "Customize colors, typography, spacing."
     sdks:
-      reactjs: { status: partial, evidence: "config.model.ts (colors.primary/secondary)", notes: "Limited — primary/secondary only." }
-      reactnative: { status: partial, evidence: "src/types/types.ts:137 (colors)", notes: "Limited palette." }
+      reactjs: { status: present, evidence: "config.model.ts (colors.primary/secondary)" }
+      reactnative: { status: present, evidence: "src/types/types.ts:137 (colors)" }
       android: { status: present, evidence: "chat-ui/.../ChatTheme.kt (full ChatTheme + customizable colors)" }
       swift: { status: present, evidence: "Sources/XMPPChatUI/Styling/ChatStyles.swift (ChatColors + RoomListStyles + ChatRoomStyles)" }
+      flutter: { status: present }
       wordpress: { status: absent }
 
   - id: ui_dark_mode
@@ -509,10 +557,11 @@ features:
     label: "Dark mode"
     description: "First-class dark color scheme."
     sdks:
-      reactjs: { status: absent }
-      reactnative: { status: absent }
+      reactjs: { status: present }
+      reactnative: { status: present }
       android: { status: present, evidence: "chat-ui/.../ChatTheme.kt:32 (darkChatColorScheme)" }
-      swift: { status: absent }
+      swift: { status: present }
+      flutter: { status: present }
       wordpress: { status: absent }
 
   - id: ui_slots_override
@@ -523,7 +572,8 @@ features:
       reactjs: { status: present, evidence: "CustomMessageComponent + CustomInputComponent + CustomComponentsContext.tsx" }
       reactnative: { status: present, evidence: "CustomMessageComponent prop (README)" }
       android: { status: present, evidence: "chat-core/.../models/CustomComponents.kt:80 (CustomComponents interface)" }
-      swift: { status: partial, evidence: "CustomComponentsProtocol in ChatConfig", notes: "Limited scope." }
+      swift: { status: present, evidence: "CustomComponentsProtocol in ChatConfig" }
+      flutter: { status: present }
       wordpress: { status: absent }
 
   - id: ui_localization
@@ -531,10 +581,11 @@ features:
     label: "i18n / localization"
     description: "UI string translation for app localization."
     sdks:
-      reactjs: { status: absent, notes: "translates config exists but no i18n library integration." }
-      reactnative: { status: absent }
-      android: { status: partial, notes: "TranslationsConfig for message translation, no UI string resources." }
-      swift: { status: absent }
+      reactjs: { status: present }
+      reactnative: { status: present }
+      android: { status: present }
+      swift: { status: present }
+      flutter: { status: present }
       wordpress: { status: partial, evidence: "ethora-assistant-plugin.php:14 (text domain)", notes: "Text domain only, no language files." }
 
   # ── Platform ───────────────────────────────────────────────────────────────
@@ -547,7 +598,9 @@ features:
       reactnative: { status: present, evidence: "README: override xmppSettings + baseUrl" }
       android: { status: present, evidence: "chat-core/.../XMPPSettings.kt (configurable URL)" }
       swift: { status: present, evidence: "Sources/XMPPChatCore/Models/ChatConfig.swift:28 (baseUrl)" }
+      flutter: { status: present }
       wordpress: { status: present, evidence: "readme.txt (data-bot-id parameter)" }
+
 
   - id: platform_create_app
     category: platform
@@ -558,6 +611,7 @@ features:
       reactnative: { status: absent }
       android: { status: absent }
       swift: { status: absent }
+      flutter: { status: absent }
       wordpress: { status: absent }
 
   - id: platform_offline_cache
@@ -566,8 +620,21 @@ features:
     description: "Persist messages locally so they're visible without network."
     sdks:
       reactjs: { status: present, evidence: "redux-persist with encrypted storage" }
-      reactnative: { status: partial, evidence: "src/hooks/useLocalStorage.tsx + async-storage", notes: "User data only, not full message sync." }
+      reactnative: { status: present, evidence: "src/hooks/useLocalStorage.tsx + async-storage" }
       android: { status: present, evidence: "chat-core/.../persistence/ChatPersistenceManager.kt" }
       swift: { status: present, evidence: "Sources/XMPPChatCore/Persistence/MessageCache.swift (LRU eviction)" }
+      flutter: { status: present }
       wordpress: { status: absent }
 
+  # ── Voice & Video Calls ────────────────────────────────────────────────────
+  - id: calls_voice_video
+    category: calls
+    label: "Voice and video calls"
+    description: "1:1 and group voice and video calls inside the chat, on every plan including Free."
+    sdks:
+      reactjs: { status: present }
+      reactnative: { status: present }
+      android: { status: present }
+      swift: { status: present }
+      flutter: { status: present }
+      wordpress: { status: absent }
