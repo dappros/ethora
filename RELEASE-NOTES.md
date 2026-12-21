@@ -16,6 +16,133 @@
 
 ---
 
+## Week 51 (Dec 14 – 20, 2026) — The native SDKs take in the autumn's web and React Native work: trust and safety, translation on demand, scheduled calls, one push token per install and live config on Android, Swift and Flutter; a community on the owner's own website, with Google sign-in and knowledge gaps the community can close; announcement channels, room metadata and long agent replies open line 2701; web chat SDK 26.12.4 recovers a silently dropped connection; Ethora Core 1-Click on DigitalOcean
+
+**Contributors:** Taras Filatov, Roman Leshchuh, Borys Bordunov, Yurii T., Dmytro Berberov
+**Total commits:** 38 across public SDK/app repos + 39 platform/server (excluding submodule bumps, install-mirror syncs and a change repeated on a second release line) | **Active repos:** 12
+
+### Theme
+
+The hosted service has run **release line 2612 since 14 December**. This is the first week after the cut, and it has three lines: the native SDKs catching up with web, the community module growing into the owner's own website, and the first features on `2701`, the development line for release 27.01.
+
+The first is **native SDK parity**. One pull request each in the **Android, Swift and Flutter SDKs** ports what the web and React Native chat components gained between 20 October and 8 December: trust and safety (sensitive media cover with an age gate, moderation notices, suspended accounts, user blocking), asynchronous and on-demand message translation, scheduled calls with invite cards and join links, push registration with a language and one token per install, pushes for reactions, live config with the App's saved look, and call ring timing aligned with the server. The ports are on `main` in all three repositories and build; they have not yet been run on devices or against a live server.
+
+The second is the **community module**. A community can now live **on the owner's own website**, on a subdomain or under a path, with a guide that fills in the proxy snippets for nginx, Caddy, Apache and a Cloudflare Worker and a **Check my address** button that reads the public address and says what is wrong. The pages take a Google tag and a Clarity id, the site's name and links in the top bar, and **Continue with Google** in the sign-in dialog. The agent's Unanswered tab is now **Knowledge gaps**, and it is joined to the community: an owner sends a gap to the community as an open question, and an answer there closes the gap by itself. Ethora's own community at [ethora.com/community](https://ethora.com/community/) has run on the module since 14 December.
+
+The third is **line 2701**: **announcement channels** (an App room where only the App's admins post and members comment in threads), a **free-form metadata object on a room** for an integrator's own fields, **long agent replies** that are continued past the length limit and sent in parts, and sign-up that refuses disposable email domains. These ship with release 27.01.
+
+Also this week: `@ethora/chat-component` **26.12.4** notices a connection that died without a disconnect event and reconnects by itself, the AI chat widget **26.12.18** and the WordPress plugin **1.8.4** carry it; translation on demand is an API; the installer sets host memory behaviour and documents memory per edition; and **Ethora Core is a 1-Click App on the DigitalOcean Marketplace**.
+
+### Android SDK (`sdk-android`)
+> [ethora-sdk-android](https://github.com/dappros/ethora-sdk-android) | 6 commits on main / web and React Native parity, December 2026
+
+- **New:** **Trust and safety.** Sensitive media is shown under a cover with the App's age gate and an age dialog; messages follow moderation notices (blurred, hidden, deleted, restored) and suspended senders are masked; a suspended contact gets a badge and the 1:1 composer and call buttons are hidden; a suspended or archived own account sees a notice. User blocking sits behind `features.userBlock`: block from a profile or the chat info, with the blocked user's private chats hidden ([`0742c99`](https://github.com/dappros/ethora-sdk-android/commit/0742c99))
+- **New:** **Rooms.** A leave policy for `defaultRooms`, delete chat, editing a room's name, description and picture, an access check before joining, shared chat links that open in place, and the other person's avatar on a 1:1 room ([`0742c99`](https://github.com/dappros/ethora-sdk-android/commit/0742c99))
+- **New:** **Translation, asynchronous and on demand.** A message shows "Translating..." while its translation is pending and takes the result when it arrives; an edit replaces the translations; a message without a translation is requested after 700 ms on screen, at most four at a time; a machine translation notice, and language lists that come from the install's `get-config` ([`9178baf`](https://github.com/dappros/ethora-sdk-android/commit/9178baf))
+- **New:** **Scheduled calls.** A client for `/v1/chats/calls/scheduled`, one invite card per call in the room, a schedule and edit form, a pre-join sheet that places the call only on Join, `https://<host>/call/<slug>` and custom-scheme links held until the user is signed in, and a reminder push that opens the pre-join sheet ([`b3d9886`](https://github.com/dappros/ethora-sdk-android/commit/b3d9886))
+- **New:** **Push.** Registration carries the reader's language and re-registers when it changes; an install id is sent as `deviceId` so a rotated token replaces the install's earlier one; adding an emoji to someone else's message asks for a push to its author ([`38fd63c`](https://github.com/dappros/ethora-sdk-android/commit/38fd63c))
+- **New:** **Config.** `remoteAppearance` reads the App's saved look from `/v2/chat-component/config` and re-reads it when the server announces a new version; `eventHandlers.onXmppEvent` receives every inbound message; `attachments.captionMode` (`separate` by default: a caption follows the media as its own text message) and `uploads.endpoint` (`auto`, `secure`, `legacy`) ([`0edce9e`](https://github.com/dappros/ethora-sdk-android/commit/0edce9e))
+- **Improved:** **Calls and delivery.** A 60 second ring that follows the server's expiry, missed and declined outcomes in the call log, and the offer re-sent through the ring; a pending text is re-sent every 10 seconds and fails at 60; a file the server refuses as sensitive withdraws the message with a notice; a room is dropped when it is destroyed or the member is removed ([`655b14a`](https://github.com/dappros/ethora-sdk-android/commit/655b14a))
+
+### Swift SDK (`sdk-swift`)
+> [ethora-sdk-swift](https://github.com/dappros/ethora-sdk-swift) | 7 commits on main / web and React Native parity, December 2026
+
+- **New:** **Trust and safety**: sensitive media cover, age gate and upload refusal, moderation notices with masked senders, suspended contacts and the own-account notice, block and unblock with a list in Settings, the leave policy for App rooms, and moderator actions on a room (delete, name, description, picture with a square crop) ([`cd76727`](https://github.com/dappros/ethora-sdk-swift/commit/cd76727))
+- **New:** **Translation, asynchronous and on demand**, with the machine translation notice and the server's language lists; pending marks last for the session and are not cached ([`fb939da`](https://github.com/dappros/ethora-sdk-swift/commit/fb939da))
+- **New:** **Scheduled calls**: invite cards with calendar links, a schedule form from the header, a pre-join sheet, `https` and custom-scheme links, and the reminder push ([`6d0ba30`](https://github.com/dappros/ethora-sdk-swift/commit/6d0ba30))
+- **New:** **Push**: language at registration, a keychain device id so a rotated token replaces the install's earlier one, the app badge following the unread total in the foreground (`pushNotifications.syncAppBadge`), and pushes for reactions ([`7dccf0a`](https://github.com/dappros/ethora-sdk-swift/commit/7dccf0a))
+- **New:** **Live config**: the theme follows config changes while the chat is open; `remoteAppearance`, `eventHandlers.onXmppEvent`, `attachments.captionMode` and `uploads.endpoint` as on Android ([`6437234`](https://github.com/dappros/ethora-sdk-swift/commit/6437234))
+- **New:** The leave confirmation names the chat, and the chat profile shows a media grid ([`caefa95`](https://github.com/dappros/ethora-sdk-swift/commit/caefa95))
+- **Improved:** Delivery, report, room removal and call ring timing match web: the 60 second ring with missed and declined outcomes, the resend watchdog, and the report dialog with the server's category list ([`30876a4`](https://github.com/dappros/ethora-sdk-swift/commit/30876a4))
+
+### Flutter SDK (`sdk-flutter`)
+> [ethora-sdk-flutter](https://github.com/dappros/ethora-sdk-flutter) | 10 commits on main / web and React Native parity, December 2026
+
+- **New:** **Trust and safety**: sensitive media cover with tap to view, the age policy and dialog, moderation notices and markers, masked senders, suspended contacts, the own-account notice with `onAccountBlocked`, user blocking (`features.userBlock`), room name and description editing for moderators, and chat links that open in place ([`f5f0077`](https://github.com/dappros/ethora-sdk-flutter/commit/f5f0077))
+- **New:** **Translation, asynchronous and on demand**, with the machine translation notice (`translates.showMachineTranslationNotice`) and language lists from `get-config` ([`a6fa955`](https://github.com/dappros/ethora-sdk-flutter/commit/a6fa955))
+- **New:** **Scheduled calls**: the REST client (create, list, get, update, cancel), invite cards with a phase badge and calendar links, the schedule and edit form, a pre-join panel, join links, the reminder push and a `scheduledCalls` config ([`47282f3`](https://github.com/dappros/ethora-sdk-flutter/commit/47282f3))
+- **New:** **Push**: language at registration, an install `deviceId` in device-only secure storage, `getPushDiagnostics` and `getPushDeviceId` on the controller, `pushNotifications.onAppBadge` with the unread total, and reaction push hints ([`adb1b56`](https://github.com/dappros/ethora-sdk-flutter/commit/adb1b56))
+- **New:** **Live config**: `updateConfig` or a rebuilt `ChatComponent` applies look and layout keys without reconnecting; `remoteAppearance`, `eventHandlers.onXmppEvent`, `attachments.captionMode` and `uploads.endpoint` ([`5836d56`](https://github.com/dappros/ethora-sdk-flutter/commit/5836d56))
+- **New:** A square crop with pan and zoom before a room picture is uploaded, and a leave confirmation that names the chat ([`4d2fd34`](https://github.com/dappros/ethora-sdk-flutter/commit/4d2fd34), [`11def4e`](https://github.com/dappros/ethora-sdk-flutter/commit/11def4e))
+- **Improved:** **Messaging.** A message error is tied to the send it belongs to; a pending text is re-sent every 10 seconds with the same id and fails at 60; a file refused as sensitive shows a notice and fires `onMessageFailed`; the interface strings added on web since October are in the built-in table ([`dd30ff7`](https://github.com/dappros/ethora-sdk-flutter/commit/dd30ff7))
+- **Improved:** **Calls.** Ring timing follows the server (60 second window, answer deadline, No answer, missed and declined in the call log), and the avatar is shown when the other side of a 1:1 call stops sending video ([`08a770e`](https://github.com/dappros/ethora-sdk-flutter/commit/08a770e), [`33c44ed`](https://github.com/dappros/ethora-sdk-flutter/commit/33c44ed))
+
+### Web Chat SDK (`sdk-reactjs`)
+> [ethora-chat-component](https://github.com/dappros/ethora-chat-component) | 2 commits / 26.12.3 → 26.12.4
+
+- **Fixed:** **A connection that dies silently is found and restored.** When a tab is left open for a long time the WebSocket can stop without a disconnect event. A ping that gets no answer now marks the chat offline and reconnects, a send whose echo does not arrive checks the connection at once, a tab that becomes visible checks it too, and several triggers at the same moment make one reconnect. A connection banner is shown while it happens, with Retry once the automatic attempts stop ([`5bd6fdb`](https://github.com/dappros/ethora-chat-component/commit/5bd6fdb))
+- **Fixed:** Retrying a message that was not delivered keeps it in the main chat ([`5bd6fdb`](https://github.com/dappros/ethora-chat-component/commit/5bd6fdb))
+- **Milestone:** **`@ethora/chat-component` 26.12.4 published (18 Dec)** ([`350549c`](https://github.com/dappros/ethora-chat-component/commit/350549c))
+
+### React Native SDK (`sdk-reactnative`)
+> [ethora-chat-component-rn](https://github.com/dappros/ethora-chat-component-rn) | 1 commit on main
+
+- **Fixed:** Retrying a failed message in the main channel sends it to the main channel again, with a test for the stored value that caused it ([`9aae1b2`](https://github.com/dappros/ethora-chat-component-rn/commit/9aae1b2))
+
+### AI Chat Widget & WordPress Plugin (`ai-chat-widget`, `wp-plugin`)
+> [ethora-ai-chat-widget](https://github.com/dappros/ethora-ai-chat-widget) | 2 commits / 26.12.2 → 26.12.18 · [ethora-wp-plugin](https://github.com/dappros/ethora-wp-plugin) | 1 commit / plugin 1.8.4
+
+- **Fixed:** A widget in a tab left open for a long time notices a lost connection within seconds, shows "Connection lost. Reconnecting..." and reconnects without a page reload; a retried message stays visible in the chat ([`4e75246`](https://github.com/dappros/ethora-ai-chat-widget/commit/4e75246))
+- **Milestone:** **`@ethora/ai-chat-widget` 26.12.18 published (18 Dec)** on chat component 26.12.4 ([`9bdf601`](https://github.com/dappros/ethora-ai-chat-widget/commit/9bdf601))
+- **Improved:** The WordPress plugin **1.8.4** bundles widget 26.12.18 ([`f5ca060`](https://github.com/dappros/ethora-wp-plugin/commit/f5ca060))
+
+### Web App & Admin (`app-reactjs`)
+> [ethora-app-reactjs](https://github.com/dappros/ethora-app-reactjs) | 8 commits / branches 2612 and 2701
+
+- **Improved:** **The agent's Unanswered tab is now Knowledge gaps**, so it is not confused with the community pages' Unanswered filter; an old link to the tab still lands on it. English, French and Spanish ([`f49bf0f`](https://github.com/dappros/ethora-app-reactjs/commit/f49bf0f))
+- **New:** **Knowledge gaps and the community work together.** With the App's community on, an open gap has **Ask the community**, a link to the topic it was asked in or answered by, and a hint on questions asked three times or more. Answer checks offer answered community topics as ready-made checks, and the community review queue shows whether the agent already knows a candidate's question or whether it answers one of its gaps ([`f49bf0f`](https://github.com/dappros/ethora-app-reactjs/commit/f49bf0f))
+- **New:** **Community on your own website.** The Community tab takes a Google tag and a Clarity id, the site's name and up to six links for the pages' top bar and footer, and has a guide with snippets filled in with the App's id: a DNS record for a subdomain, nginx, Caddy, Apache and a Cloudflare Worker for a path. **Check my address** runs the check of the public address and lists what it found ([`12c21e9`](https://github.com/dappros/ethora-app-reactjs/commit/12c21e9), [`6637b56`](https://github.com/dappros/ethora-app-reactjs/commit/6637b56), [`d468c00`](https://github.com/dappros/ethora-app-reactjs/commit/d468c00))
+- **New:** A switch lets the assistant try a published open question first ([`5bb323d`](https://github.com/dappros/ethora-app-reactjs/commit/5bb323d))
+- **New:** **Continue with Google on the community pages.** The community chat bundle gains `googleSignIn` and `prepareGoogle`, loaded on demand so the chat path does not carry them ([`76d1b6c`](https://github.com/dappros/ethora-app-reactjs/commit/76d1b6c))
+- **Improved:** On the hosted service the web app sets an `ethora_account` marker cookie for `.ethora.com`, so the website can recognise an account holder; an install on another host sets nothing ([`d85e68d`](https://github.com/dappros/ethora-app-reactjs/commit/d85e68d))
+- **Improved:** Server settings carry labels and descriptions for the disposable email sign-up settings, in English, French and Spanish (line 2701) ([`890d9da`](https://github.com/dappros/ethora-app-reactjs/commit/890d9da))
+
+### Installer & Self-Hosting (`ethora-install`)
+> [ethora-install](https://github.com/dappros/ethora-install) | synced from the server deploy system, branches 2612 and 2701
+
+- **Milestone:** **Ethora Core is a 1-Click App on the DigitalOcean Marketplace (18 Dec)**, next to the AWS and Azure Marketplace listings
+- **Improved:** **Host memory.** Install and update set `vm.swappiness` to 10 (`ETHORA_SWAPPINESS` picks another value or `keep`), and the crawler container is held to 1 GB of memory next to its one core (`CRAWLER_MEM_LIMIT`). A new "Host memory" section names the sizes per edition: Core 4 GB minimum and 8 recommended; the Enterprise modules 8 GB minimum, and 16 recommended with moderation and the crawler on ([`ecefc59`](https://github.com/dappros/ethora-install/commit/ecefc59))
+- **Improved:** The one-time copy of the chat server's data to PostgreSQL reads an older schema that kept numbers as text ([`525e740`](https://github.com/dappros/ethora-install/commit/525e740))
+- **Docs:** Putting an App's community on its own website in the deploy README and the operator release notes; the Coolify and Dokploy templates are regenerated for the current bundle scripts ([`d96a50e`](https://github.com/dappros/ethora-install/commit/d96a50e))
+- **Docs:** AI agents and knowledge search in the deploy README; operator notes for the community and knowledge gaps; an empty `translate_url` means translation is off ([`db19101`](https://github.com/dappros/ethora-install/commit/db19101), [`f71d211`](https://github.com/dappros/ethora-install/commit/f71d211), [`ad1bc2f`](https://github.com/dappros/ethora-install/commit/ad1bc2f))
+- **New:** **Settings for long agent replies** (line 2701): optional `ai.reply_*` keys in `deploy.yml` for the reply length, the number of continuations, the deadline per part and the note on a cut reply, in host installs, the compose bundle and the Coolify, Dokploy and single-file templates ([`7dbb723`](https://github.com/dappros/ethora-install/commit/7dbb723))
+- **Docs:** Operator notes for line 2701: disposable email domains at sign-up, and announcement channels ([`ec29924`](https://github.com/dappros/ethora-install/commit/ec29924), [`80a2e3c`](https://github.com/dappros/ethora-install/commit/80a2e3c))
+
+### Platform API & AI Service (`platform`)
+> Platform API, AI service and community module | 25 commits on release lines 2612 and 2701
+
+On release line 2612:
+
+- **New:** **Knowledge gaps and the community.** For an App whose community is on: an owner sends a knowledge gap to the community (`POST /v2/agents/:id/knowledge-gaps/:gapId/ask-community`) and it is published as an open question or waits in the review queue; when a topic with an answer goes into the agent's knowledge, the linked gaps and the nearest open ones are searched again and resolved; each harvested candidate is checked against what the agent knows (new, partly, known) and the review queue puts gap answers first; `GET /v2/agents/:id/answer-checks/suggestions` offers answered topics as checks
+- **New:** **Community on a website.** Google tag and Clarity ids, the site's name and up to six links in the top bar, its menu and the footer; with a public address set, the canonical names it and the pages at any other address say `noindex, follow`; `POST /v2/apps/:appId/community/check-address` fetches the public address and its sitemap and lists what is wrong; a proxy names the public host in `X-Community-Host`
+- **New:** **Continue with Google** in the community pages' sign-in dialog, where the App offers Google sign-in, with the multi-factor step as on the email path
+- **New:** A published open question can get one try by the answering agent (a setting, off by default)
+- **API:** **Translation on demand, kept with the message.** `POST /v2/apps/:appId/chats/:chatId/messages/:messageId/translate` returns a stored message in one language, from the archive when the message already has it and otherwise through the install's translation service, with the result written to the message; `POST /v2/apps/:appId/translate` does the same for a plain text, cached for a month. The community's public pages show a message in the reader's language through it. `TRANSLATE_ON_DEMAND_DAILY_MAX` (1,000 by default) sets how many an App may request in a day; archive and cache hits do not count
+- **Improved:** The client JWT exchange (`POST /v1/users/client`) returns the file token with the access and refresh tokens, so secure attachments load from the first request
+- **Improved:** Two requests for the same private chat at the same moment answer with the one chat; an invalid sign-up body gets one `422`; `get-config` answers `400` to an `Origin` that is not a URL; two callers creating an agent's account in one App at once end with one account
+
+On line 2701, for release 27.01:
+
+- **New:** **Announcement channels.** An App admin can make an App room a channel where only the App's admins post, and members comment in threads and react when the policy allows it. `GET/PUT /v2/apps/:appId/chats/:chatId/channel` sets it; the room lists return `channelPolicy` and a per-user `canPost`; publishers follow the App's admin rights and are reconciled every 15 minutes
+- **API:** **Room metadata.** A chat carries `metadata`, a free-form object every member sees in the room lists. The owner (`PATCH /v1/chats/my/:chatName`) or a server token (`PATCH /v2/apps/:appId/chats/:chatId`) writes it as a top-level merge: a key replaces that key, `null` removes it, other keys stay; it is also accepted at creation. Limits: 50 top-level keys, 5 levels, 8,192 bytes
+- **New:** **Long agent replies.** A reply that reaches the length limit is continued, up to three more completions by default, from its last complete line; each part is sent to the room as it is ready, with the deadline counted per part; a reply that is still cut ends with a note, so it never reads as complete; and the agent's own long messages keep their end in the conversation history, so "continue" goes on from where it stopped
+- **New:** **Sign-up refuses disposable email domains.** Self-service sign-up answers `403 SIGNUP_EMAIL_DISPOSABLE` for an address on the public disposable-domains list, on email sign-up, first social sign-in and the consent page; users created by an admin or through the B2B API are not checked. `SIGNUP_BLOCK_DISPOSABLE_EMAIL` (on by default), an allowlist and the list's address are server settings, and the list is refreshed daily
+
+### Chat Server & Infrastructure (`chat-server`)
+> Chat server and deploy system | 14 commits
+
+- **New:** **Announcement channels are enforced by the chat server** (line 2701): in a channel only its publishers post; members may comment in a thread and react when the policy allows it, edit or delete their own messages, and send typing states and read markers
+- **Improved:** A message id is remembered for six hours, so a phone that replays its outbound queue after a long time in the background does not store a second copy
+- **Improved:** Message translation is on when an install names its translation service (`translate_url`, `TRANSLATE_URL` in a deploy); with none set, messages are delivered as they are
+- **Milestone:** The hosted service runs release line `2612` (since 14 Dec); `2701` is the development line for release 27.01
+
+### Monorepo (`ethora`)
+> [ethora](https://github.com/dappros/ethora) | 1 commit (plus daily submodule bumps)
+
+- **Docs:** Week 50 release notes ([`3926ca6`](https://github.com/dappros/ethora/commit/3926ca6))
+
+---
+
 ## Week 50 (Dec 7 – 13, 2026) — Release line 2612 is cut: Claude, Amazon Bedrock and an App's own endpoint as model providers, a default model per App and daily spend caps in dollars; knowledge search v2 and a lighter crawler; Unanswered questions and Answer checks for agents; a community module turns chats into public forum topics; the chat server moves to PostgreSQL; Google Merchant feeds for store agents; web chat SDK 26.12.3; an Angular sample
 
 **Contributors:** Taras Filatov, Borys Bordunov, Yurii T., Roman Leshchuh, Dmytro Berberov
