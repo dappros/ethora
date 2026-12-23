@@ -16,6 +16,7 @@ This repository serves as the **SDK monorepo** — a single place to discover, c
 | [`sdk-reactnative/`](sdk-reactnative/) | [ethora-chat-component-rn](https://github.com/dappros/ethora-chat-component-rn) | React Native chat SDK (iOS & Android) | Active |
 | [`sdk-android/`](sdk-android/) | [ethora-sdk-android](https://github.com/dappros/ethora-sdk-android) | Native Android SDK (Kotlin) | Active |
 | [`sdk-swift/`](sdk-swift/) | [ethora-sdk-swift](https://github.com/dappros/ethora-sdk-swift) | Native iOS SDK (Swift) | Active |
+| — | [ethora-sdk-flutter](https://github.com/dappros/ethora-sdk-flutter) | Flutter chat SDK (iOS & Android) | Active |
 | [`sdk-wordpress/`](sdk-wordpress/) | [ethora-wp-plugin](https://github.com/dappros/ethora-wp-plugin) | WordPress plugin — no-code chat widget | Active |
 | [`app-reactjs/`](app-reactjs/) | [ethora-app-reactjs](https://github.com/dappros/ethora-app-reactjs) | Full web app (React.js) — App Builder frontend | Active |
 | [`playground/`](playground/) | [ethora-sdk-playground](https://github.com/dappros/ethora-sdk-playground) | SDK testing & demo playground | Active |
@@ -30,39 +31,43 @@ This repository serves as the **SDK monorepo** — a single place to discover, c
 | — | [ethora-app-react-native](https://github.com/dappros/ethora-app-react-native) | React Native app (iOS & Android) | Legacy |
 | — | [site_crawler](https://github.com/dappros/site_crawler) | Website crawler for RAG ingestion | Active |
 
-## Feature coverage across SDKs
+## Feature parity across SDKs
 
-> Quick glance at what each SDK supports. Full matrix with evidence: **[features/](features/)**  ·  Source: [`features/features.yaml`](features/features.yaml)
+> Every Ethora chat SDK ships the same feature set on web and mobile. Full list with platform availability: **[ethora.com/chat-sdk/features](https://ethora.com/chat-sdk/features/)**. Full matrix with evidence: **[features/](features/)**  ·  Source: [`features/features.yaml`](features/features.yaml)
 
-| Capability | React.js | React Native | Android | iOS | WordPress |
-|---|:---:|:---:|:---:|:---:|:---:|
-| Email/password login | ✅ | ✅ | ✅ | ✅ | — |
-| JWT / custom-token login | ✅ | ✅ | ✅ | ✅ | — |
-| OAuth / social login | ✅ | 🟡 | 🛠 | 🟡 | 🟡 |
-| Text messaging (send/edit/delete/reply) | ✅ | ✅ | ✅ | ✅ | 🟡 |
-| Reactions | ✅ | — | ✅ | ✅ | — |
-| Typing indicator | ✅ | ✅ | ✅ | ✅ | — |
-| Delivery status indicators | ✅ | — | — | ✅ | — |
-| Message history (MAM pagination) | ✅ | ✅ | ✅ | ✅ | — |
-| Images / video / files / audio | ✅ | ✅ | ✅ | ✅ | — |
-| 1:1 messaging | ✅ | ✅ | ✅ | ✅ | 🟡 |
-| Group rooms (MUC) | ✅ | ✅ | ✅ | ✅ | — |
-| Single-room (embedded widget) mode | ✅ | ✅ | ✅ | ✅ | ✅ |
-| Unread counter | ✅ | ✅ | ✅ | ✅ | — |
-| Push notifications | ✅ | 🟡 | ✅ | ✅ | — |
-| In-app notifications | ✅ | — | 🟡 | 🟡 | — |
-| Prebuilt chat UI | ✅ | ✅ | ✅ | ✅ | ✅ |
-| Theming | 🟡 | 🟡 | ✅ | ✅ | — |
-| Dark mode | — | — | ✅ | — | — |
-| Custom component overrides | ✅ | ✅ | ✅ | 🟡 | — |
-| Self-hosted server support | ✅ | ✅ | ✅ | ✅ | ✅ |
-| Offline message cache | ✅ | 🟡 | ✅ | ✅ | — |
+| Capability | React.js | React Native | Android | iOS | Flutter | WordPress |
+|---|:---:|:---:|:---:|:---:|:---:|:---:|
+| Email/password login | ✅ | ✅ | ✅ | ✅ | ✅ | — |
+| JWT / custom-token login | ✅ | ✅ | ✅ | ✅ | ✅ | — |
+| OAuth / social login | ✅ | ✅ | ✅ | ✅ | ✅ | 🟡 |
+| Text messaging (send/edit/delete/reply) | ✅ | ✅ | ✅ | ✅ | ✅ | 🟡 |
+| @mentions | ✅ | ✅ | ✅ | ✅ | ✅ | — |
+| Reactions | ✅ | ✅ | ✅ | ✅ | ✅ | — |
+| Typing indicator | ✅ | ✅ | ✅ | ✅ | ✅ | — |
+| Delivery status indicators | ✅ | ✅ | ✅ | ✅ | ✅ | — |
+| Message history (MAM pagination) | ✅ | ✅ | ✅ | ✅ | ✅ | — |
+| Images / video / files / audio | ✅ | ✅ | ✅ | ✅ | ✅ | — |
+| 1:1 messaging | ✅ | ✅ | ✅ | ✅ | ✅ | 🟡 |
+| Group rooms (MUC) | ✅ | ✅ | ✅ | ✅ | ✅ | — |
+| Voice and video calls | ✅ | ✅ | ✅ | ✅ | ✅ | — |
+| AI agents and bots in chats | ✅ | ✅ | ✅ | ✅ | ✅ | 🟡 |
+| Message translation | ✅ | ✅ | ✅ | ✅ | ✅ | — |
+| Single-room (embedded widget) mode | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Unread counter | ✅ | ✅ | ✅ | ✅ | ✅ | — |
+| Push notifications | ✅ | ✅ | ✅ | ✅ | ✅ | — |
+| In-app notifications | ✅ | ✅ | ✅ | ✅ | ✅ | — |
+| Prebuilt chat UI | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Theming | ✅ | ✅ | ✅ | ✅ | ✅ | — |
+| Dark mode | ✅ | ✅ | ✅ | ✅ | ✅ | — |
+| Custom component overrides | ✅ | ✅ | ✅ | ✅ | ✅ | — |
+| Self-hosted server support | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Offline message cache | ✅ | ✅ | ✅ | ✅ | ✅ | — |
 
 Legend: ✅ Present  ·  🟡 Partial  ·  🛠 Roadmap  ·  — Absent
 
-**Coverage (present + partial×0.5) / 44 features:** React.js 77%  ·  Android 76%  ·  React Native 68%  ·  iOS 68%  ·  WordPress 14%
+**Coverage (present + partial×0.5) / 45 features:** React.js 96%  ·  React Native 96%  ·  Android 96%  ·  iOS 96%  ·  Flutter 96%  ·  WordPress 13% (no-code AI chat widget, not a full chat SDK)
 
-> Last reviewed **2026-04-21** (v26.04). Monthly AI-reviewed update proposed via PR.
+> Last reviewed **2026-12-21** (v26.12). Monthly AI-reviewed update proposed via PR.
 
 ## Hosted services
 
@@ -284,7 +289,7 @@ We welcome issues, discussions, and PRs across the ecosystem. Each submodule has
 
 ## License
 
-SDKs, web client and samples in this monorepo: AGPL and MIT licenses (see each repository). Commercial licenses available from [Dappros](https://www.dappros.com/).
+Chat SDKs: MIT ([React.js](https://github.com/dappros/ethora-chat-component), [React Native](https://github.com/dappros/ethora-chat-component-rn)) and Apache-2.0 ([Android](https://github.com/dappros/ethora-sdk-android), [iOS](https://github.com/dappros/ethora-sdk-swift)). Web app ([ethora-app-reactjs](https://github.com/dappros/ethora-app-reactjs)): GPL-3.0. WordPress plugin: AGPL-3.0. Each repository has its own LICENSE file. Commercial licenses available from [Dappros](https://www.dappros.com/).
 
 Server: Ethora Core is provided under the [Ethora Core Software License](https://ethora.com/legal/ethora-core-license/); Ethora Enterprise under the [Enterprise EULA](https://ethora.com/legal/enterprise-eula/). All legal documents: [ethora.com/legal](https://ethora.com/legal/).
 
