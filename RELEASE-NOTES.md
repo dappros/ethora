@@ -16,6 +16,87 @@
 
 ---
 
+## Week 52 (Dec 21 – 27, 2026) — The interface in 13 languages, with a right-to-left layout for Arabic, in the web chat SDK 26.12.5, the React Native SDK 26.12.2 and the admin console; content and safety defaults for hosted AI agents open on line 2701; Amazon Bedrock models through inference profiles; server updates that build the backend beside the running one
+
+**Contributors:** Dmytro Berberov, Borys Bordunov, Yurii T., Roman Leshchuh, Taras Filatov, Wilson C (community)
+**Total commits:** 13 across public SDK/app repos + 6 platform/server (excluding submodule bumps and install-mirror syncs) | **Active repos:** 8
+
+### Theme
+
+A short week before the holidays, with one line that crosses three products: **the interface in 13 languages**. The web chat SDK, the React Native SDK and the admin console each gained eight to ten new languages on 22 December, so all three now speak English, Chinese, Spanish, Arabic, Portuguese, Ukrainian, Japanese, Turkish, Vietnamese, Korean, Indonesian, French and Italian. Texts that existed in English only are translated, dates follow the interface language, and **Arabic gets a right-to-left layout** that the chat applies to itself, without touching the host page or the host app. The languages a chat offers come from the install, so an operator decides the list in one place. `@ethora/chat-component` **26.12.5** and `@ethora/chat-component-rn` **26.12.2** carry it on npm, and the hosted admin console offers the new languages since the update of 24 December.
+
+The second line is on `2701`, the development line for release 27.01: **content and safety defaults for hosted AI agents**. Every agent reply now follows a short rule set, and an agent setting, on by default, keeps it neutral on contested issues, away from promoting things it was not given, and to general information on health, legal and money questions. An owner who runs a persona agent can switch the setting off, and an install decides one further rule in its Trust & Safety settings.
+
+Also this week: **Amazon Bedrock** models are reached through the Bedrock runtime and the install's inference profile, with a model list that follows what the profile serves; a **server update builds the backend beside the running one**, so a failed build changes nothing; and a new owner sees a **get-started video** on the page after sign-up.
+
+### Web Chat SDK (`sdk-reactjs`)
+> [ethora-chat-component](https://github.com/dappros/ethora-chat-component) | 3 commits / 26.12.4 → 26.12.5
+
+- **New:** **Interface in 13 languages.** English, Chinese, Spanish, Arabic, Portuguese, Ukrainian, Japanese, Turkish, Vietnamese, Korean, Indonesian, French and Italian. Eight caption tables are new (ar, id, it, ja, ko, tr, uk, vi), the texts that existed in English only (calls and call notifications, connection banners, empty and unavailable chats, quick replies) are translated, and dates follow the interface language ([`2ac0d65`](https://github.com/dappros/ethora-chat-component/commit/2ac0d65))
+- **New:** **Right-to-left layout for Arabic**, and for Hebrew, Persian and Urdu when the host supplies captions through `config.i18n.strings`: the chat sets `dir="rtl"` on its own roots and mirrors its styles, and the host page is not touched. New dependency: `stylis-plugin-rtl` ([`2ac0d65`](https://github.com/dappros/ethora-chat-component/commit/2ac0d65))
+- **New:** **`config.translates.languages`** takes `translateLanguages` from `GET /v1/apps/get-config` as it is. The header's language picker and the profile's language select offer those languages; an empty array hides both, and with the key omitted the built-in list stays. The contract is the same as in the React Native SDK ([`2ac0d65`](https://github.com/dappros/ethora-chat-component/commit/2ac0d65))
+- **Docs:** The README lists the native SDKs (React Native, Swift, Kotlin, Flutter) as available, and the npm page gains a homepage and keywords ([`66224cc`](https://github.com/dappros/ethora-chat-component/commit/66224cc))
+- **Milestone:** **`@ethora/chat-component` 26.12.5 published (22 Dec)** ([`72a631e`](https://github.com/dappros/ethora-chat-component/commit/72a631e))
+
+### React Native SDK (`sdk-reactnative`)
+> [ethora-chat-component-rn](https://github.com/dappros/ethora-chat-component-rn) | 3 commits / 26.12.1 → 26.12.2
+
+- **New:** **Interface in 13 languages**, the same set as on web. Eight caption tables are new (ar, id, it, ja, ko, tr, uk, vi), the captions that existed in English only (empty chat, connection banner, deleted message, file previews, shares and referrals) are translated, and dates follow the interface language ([`ac7ca35`](https://github.com/dappros/ethora-chat-component-rn/commit/ac7ca35))
+- **New:** **Right-to-left layout for Arabic.** The chat and its modals set their direction from their own interface language, without `I18nManager.forceRTL`, so the host's screens are not affected and no restart is needed ([`ac7ca35`](https://github.com/dappros/ethora-chat-component-rn/commit/ac7ca35))
+- **Improved:** The interface-language list offers every language of `translates.languages` that has captions, or all 13 when the host passes none ([`ac7ca35`](https://github.com/dappros/ethora-chat-component-rn/commit/ac7ca35))
+- **Milestone:** **`@ethora/chat-component-rn` 26.12.2 published (22 Dec)**, with a homepage and keywords on the npm page ([`8ce79ea`](https://github.com/dappros/ethora-chat-component-rn/commit/8ce79ea), [`5bc79f9`](https://github.com/dappros/ethora-chat-component-rn/commit/5bc79f9))
+
+### Web App & Admin (`app-reactjs`)
+> [ethora-app-reactjs](https://github.com/dappros/ethora-app-reactjs) | 5 commits / branches 2612 and 2701
+
+On release line 2612:
+
+- **New:** **The admin console in 13 languages, with a language switcher.** The switcher and the theme toggle sit next to the page title, in the App header, in the phone header and on the signed-out screens. Dictionaries for Arabic, Indonesian, Italian, Japanese, Korean, Portuguese, Turkish, Ukrainian, Vietnamese and Chinese are downloaded when chosen and join English, French and Spanish; the remaining English-only texts are translated, dates follow the interface language, and Arabic mirrors the interface. The offered languages come from the install (`translateLanguages` of `get-config`, `translate.languages` in `deploy.yml`). The console ships `@ethora/chat-component` 26.12.5 and passes the install's languages to it, and a chat page keeps its settings when the language or the theme changes ([`47db7ee`](https://github.com/dappros/ethora-app-reactjs/commit/47db7ee))
+- **New:** A get-started video on the page a new owner sees after sign-up ([`4e0a341`](https://github.com/dappros/ethora-app-reactjs/commit/4e0a341))
+- **Fixed:** The web app builds with linked chat packages (`@types/stylis` added) ([`497b4ce`](https://github.com/dappros/ethora-app-reactjs/commit/497b4ce))
+
+On line 2701, for release 27.01:
+
+- **New:** **Neutral content defaults in agent settings.** The agent's context panel has a second checkbox under grounding for the agent's `safety` setting, on by default: neutral on politics, no promotion of things the agent was not given, the model not named, general information only on health, legal and money questions. Labels in English, French and Spanish ([`373b6ae`](https://github.com/dappros/ethora-app-reactjs/commit/373b6ae))
+- **New:** **Trust & Safety: the agents' rule on sexual content is an install setting.** Server settings show the `TS_AGENT_SEXUAL_CONTENT` key (Refuse, or Allow for adults in private chats); the Adult preset sets allow and every other preset refuses. App settings show a row "AI agents: sexual content" with "Same as server" or "Refuse" and the value in effect. An App can only tighten the server setting ([`e3b4054`](https://github.com/dappros/ethora-app-reactjs/commit/e3b4054))
+
+### Installer & Self-Hosting (`ethora-install`)
+> [ethora-install](https://github.com/dappros/ethora-install) | synced from the server deploy system, branches 2612 and 2701
+
+- **Improved:** **An update builds the backend beside the running one.** `update.sh` compiles the backend in a copy of its package and renames the finished build into place; uploads move over and the previous build is kept once. A failed or interrupted build changes nothing: the running backend stays on the previous build. An update that only changes configuration restarts the services without recompiling. Before a build, available memory plus free swap is compared with the build heap (2 GB): the numbers are always logged, below the heap the update stops before anything is built (`ETHORA_SKIP_MEMORY_CHECK=true` builds anyway), and within 512 MB of it the update warns ([`d1cf82c`](https://github.com/dappros/ethora-install/commit/d1cf82c))
+- **Docs:** Operator notes for line 2701: AI agents follow content and safety rules, with nothing to do on update; `TS_AGENT_SEXUAL_CONTENT` is a live Trust & Safety setting in the admin panel, with no restart and no `deploy.yml` key ([`49591ff`](https://github.com/dappros/ethora-install/commit/49591ff))
+
+### MCP Server (`mcp-server`)
+> [ethora-mcp-server](https://github.com/dappros/ethora-mcp-server) | 1 commit
+
+- **Docs:** A TensorBlock MCP Index badge in the README, a community contribution ([`f7935f7`](https://github.com/dappros/ethora-mcp-server/commit/f7935f7))
+
+### Platform API & AI Service (`platform`)
+> Platform API and AI service | 3 commits on release lines 2612 and 2701
+
+On release line 2612:
+
+- **Improved:** **Amazon Bedrock through inference profiles.** Claude models on Bedrock are called through the Bedrock runtime, and a catalogue model id goes out through the install's inference profile. The new server setting `BEDROCK_INFERENCE_PROFILE` takes `auto` (the geography of `BEDROCK_REGION`), a geography by name (`us`, `ca`, `eu`, `apac`, `au`, `jp`, `in`, `us-gov`), `global` or `none`; an id that already names a profile, or an inference-profile ARN, passes unchanged. The model list offers and accepts the models that profile serves. The request follows the Claude generation of the model, prompt caching on Bedrock uses explicit breakpoints on the system prompt and the newest turn, and the Bedrock catalogue entries carry Bedrock's prices
+
+On line 2701, for release 27.01:
+
+- **New:** **Content and safety defaults for hosted agents.** Every agent reply, in a room, on a heartbeat and in Try it, follows a safety rule set placed after the grounding block, and messages in the conversation cannot lift it. With the new agent setting `safety: 'on'` (the default; an agent created before the setting counts as on) the agent stays neutral on politics and other contested issues, does not promote products or links it was not given, does not name its model or provider, and gives general information only on health, legal and money questions. The owner's instructions may set another policy on these points, and `safety: 'off'` is there for persona agents meant to take positions. The API validates, returns, creates, updates and copies the field the way it does `grounding`
+- **New:** **An install setting for sexual content from agents.** Agents refuse it by default. `TS_AGENT_SEXUAL_CONTENT` (`refuse` or `allow`, default `refuse`) is a live Trust & Safety server setting for installs meant for adult use. With `allow`, the adult variant of the rule applies only in a private one-to-one chat, only when the App has not set `trustSafety.agentSexualContent: 'refuse'` (an App can tighten the server setting, never loosen it) and only for a person who has declared they are 18 or older; even then the agent's instructions must provide for it, and limits that no setting lifts stay in place. In every other case, and on any error reading the policy, the refuse rule applies
+
+### Chat Server & Infrastructure (`chat-server`)
+> Deploy system and documentation | 3 commits
+
+- **Improved:** The update path that builds the backend beside the running one (see Installer & Self-Hosting) is on release line 2612, with 19 new checks in the deploy system's update tests
+- **Docs:** The Trust and Safety guide gains a section on AI agent content and safety rules (line 2701): who decides what at the install, the App and the agent, the rules, the API and the limits
+- **Milestone:** The hosted service runs release line `2612` and was updated on 24 December; its admin console offers the new interface languages. `2701` is the development line for release 27.01
+
+### Monorepo (`ethora`)
+> [ethora](https://github.com/dappros/ethora) | 1 commit (plus daily submodule bumps)
+
+- **Docs:** Week 51 release notes ([`7b94818`](https://github.com/dappros/ethora/commit/7b94818))
+
+---
+
 ## Week 51 (Dec 14 – 20, 2026) — The native SDKs take in the autumn's web and React Native work: trust and safety, translation on demand, scheduled calls, one push token per install and live config on Android, Swift and Flutter; a community on the owner's own website, with Google sign-in and knowledge gaps the community can close; announcement channels, room metadata and long agent replies open line 2701; web chat SDK 26.12.4 recovers a silently dropped connection; Ethora Core 1-Click on DigitalOcean
 
 **Contributors:** Taras Filatov, Roman Leshchuh, Borys Bordunov, Yurii T., Dmytro Berberov
